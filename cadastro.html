@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Caderno de Família - Nova Receita</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Receitas">
+  <meta name="theme-color" content="#C84B31">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --primary: #C84B31;
+      --primary-light: #FDF1ED;
+      --gold: #D49A3A;
+      --text: #221E1D;
+      --muted: #78716C;
+      --border: #EAE2D6;
+      --accent: #2E7D32;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0 10px 0;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .btn-voltar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(34, 30, 29, 0.04);
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 14px 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    label:first-of-type {
+      margin-top: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FDFBF7;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #FFF;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .autocomplete-box {
+      position: relative;
+    }
+
+    .suggestions-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: 50;
+      background: #FFFFFF;
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:active,
+    .suggestion-item:hover {
+      background: var(--primary-light);
+    }
+
+    .suggestion-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: #FDF8EE;
+      color: var(--gold);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .existing-photo-box {
+      display: none;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .existing-photo-box img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .upload-btn-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px dashed var(--primary);
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #cropperSection {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .crop-viewport {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1C1C1E;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+      cursor: grab;
+      border: 2px solid var(--primary);
+    }
+
+    #cropPreviewImg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .crop-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.35);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+    }
+
+    .crop-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .crop-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .crop-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .dyn-item {
+      background: #FDFBF7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dyn-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn-remove {
+      background: #FDECEA;
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary);
+      background: #FFF;
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-salvar {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-salvar:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1 id="pageTitle">Nova Receita</h1>
+      <button class="btn-voltar" onclick="voltarParaLista()">← Voltar</button>
+    </div>
+
+    <div id="loading" class="loading">Carregando catálogo e parâmetros...</div>
+
+    <div id="formContainer" style="display:none;">
+      <div class="card">
+        <h2>Informações Gerais</h2>
+        <label>Nome da Receita *</label>
+        <input type="text" id="nomeReceita" placeholder="Ex: Bolo de Cenoura com Chocolate">
+
+        <div class="row-2">
+          <div>
+            <label>Categoria *</label>
+            <select id="categoriaReceita"></select>
+          </div>
+          <div>
+            <label>Tempo de Preparo *</label>
+            <input type="text" id="tempoReceita" placeholder="Ex: 50 min">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Serve quantas pessoas? *</label>
+            <input type="number" id="porcoesBase" min="1" value="8">
+          </div>
+          <div>
+            <label>Rendimento Final *</label>
+            <input type="text" id="rendimentoDesc" placeholder="Ex: 1 forma média">
+          </div>
+        </div>
+
+        <label>Observações / Dicas</label>
+        <textarea id="observacoesReceita" rows="2" placeholder="Temperatura do forno, ponto da massa, etc."></textarea>
+      </div>
+
+      <div class="card">
+        <h2>Foto da Receita</h2>
+
+        <div id="existingPhotoBox" class="existing-photo-box">
+          <img id="existingPhotoImg" src="" alt="Foto Atual">
+        </div>
+
+        <label for="inputFoto" class="upload-btn-label" id="btnFotoLabel">
+          📷 Escolher ou Tirar Foto
+        </label>
+        <input type="file" id="inputFoto" accept="image/*" style="display:none;" onchange="carregarImagem(event)">
+
+        <div id="cropperSection">
+          <div id="cropViewport" class="crop-viewport">
+            <img id="cropPreviewImg" src="" alt="Prévia">
+            <div class="crop-grid"></div>
+          </div>
+          <div class="crop-controls">
+            <span style="font-size:13px; font-weight:700;">Zoom</span>
+            <input type="range" id="zoomSlider" min="1" max="3" step="0.02" value="1" oninput="atualizarZoom()">
+          </div>
+          <div class="crop-hint">Arraste com o dedo e ajuste o zoom para enquadrar</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ingredientes (Mise en Place)</h2>
+        <div id="containerIngredientes"></div>
+        <button type="button" class="btn-add" onclick="adicionarIngrediente()">+ Adicionar Ingrediente</button>
+      </div>
+
+      <div class="card">
+        <h2>Modo de Preparo</h2>
+        <div id="containerPassos"></div>
+        <button type="button" class="btn-add" onclick="adicionarPasso()">+ Adicionar Passo</button>
+      </div>
+
+      <button id="btnSalvar" class="btn-salvar" onclick="enviarReceita()">Salvar Receita</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxiYCDuEfjJgWf0_4uVrW5lYWBWWA1AiYeIzuEFpPX2tslRkLxWGJtNlNE0jt5ecc9ecg/exec';
+
+    let editId = null;
+    let fotoUrlExistente = '';
+    let parametros = { categorias: [], tipos: [], unidades: [] };
+    let catalogoIngredientes = [];
+
+    let imgOriginal = new Image();
+    let imagemNovaCarregada = false;
+    let baseScale = 1;
+    let zoomFactor = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    async function apiGet(action, params = {}) {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', action);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const resp = await fetch(url.toString());
+      return resp.json();
+    }
+
+    async function apiPost(action, payload = {}) {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      return resp.json();
+    }
+
+    window.onload = async function() {
+      configurarGestosCrop();
+
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.autocomplete-box')) {
+          document.querySelectorAll('.suggestions-list').forEach(el => el.style.display = 'none');
+        }
+      });
+
+      const paramsUrl = new URLSearchParams(window.location.search);
+      editId = paramsUrl.get('id');
+
+      try {
+        if (editId) {
+          document.getElementById('pageTitle').innerText = 'Editar Receita';
+          document.getElementById('btnSalvar').innerText = 'Atualizar Receita';
+          const res = await apiGet('getReceitaPorId', { id: editId });
+          if (res && res.error) throw new Error(res.error);
+          iniciarEdicao(res);
+        } else {
+          const res = await apiGet('getDadosIniciais');
+          if (res && res.error) throw new Error(res.error);
+          iniciarNovo(res);
+        }
+      } catch (err) {
+        document.getElementById('loading').innerText = 'Erro ao carregar: ' + err.message;
+      }
+    };
+
+    function voltarParaLista() {
+      window.location.href = './index.html';
+    }
+
+    function preencherSelectCategorias(selecionada) {
+      const sel = document.getElementById('categoriaReceita');
+      sel.innerHTML = '';
+      const lista = [...new Set([...parametros.categorias, selecionada].filter(Boolean))];
+      lista.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === selecionada) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function iniciarNovo(res) {
+      parametros = res.parametros;
+      catalogoIngredientes = res.catalogoIngredientes || [];
+      preencherSelectCategorias(parametros.categorias[0] || 'MASSAS');
+      adicionarIngrediente();
+      adicionarPasso();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('formContainer').style.display = 'block';
+    }
+
+    function iniciarEdicao(res) {
+      parametros = res.parametros;
+      catalogoIngredientes = res.catalogoIngredientes || [];
+      const rec = res.receita;
+
+      if (!rec) {
+        alert('Receita não encontrada.');
+        voltarParaLista();
+        return;
+      }
+
+      document.getElementById('nomeReceita').value = rec.nome;
+      preencherSelectCategorias(rec.categoria);
+      document.getElementById('tempoReceita').value = rec.tempo;
+      document.getElementById('porcoesBase').value = rec.porcoesBase;
+      document.getElementById('rendimentoDesc').value = rec.rendimentoDesc;
+      document.getElementById('observacoesReceita').value = rec.observacoes;
+
+      if (rec.fotoUrl) {
+        fotoUrlExistente = rec.fotoUrl;
+        document.getElementById('existingPhotoImg').src = rec.fotoUrl;
+        document.getElementById('existingPhotoBox').style.display = 'block';
+        document.getElementById('btnFotoLabel').innerText = '📷 Substituir Foto Atual';
+      }
+
+      if (rec.ingredientes && rec.ingredientes.length > 0) {
+        rec.ingredientes.forEach(ing => adicionarIngrediente(ing));
+      } else {
+        adicionarIngrediente();
+      }
+
+      if (rec.passos && rec.passos.length > 0) {
+        rec.passos.forEach(p => adicionarPasso(p.instrucao));
+      } else {
+        adicionarPasso();
+      }
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('formContainer').style.display = 'block';
+    }
+
+    function carregarImagem(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        imgOriginal.onload = function() {
+          imagemNovaCarregada = true;
+          document.getElementById('existingPhotoBox').style.display = 'none';
+          document.getElementById('cropperSection').style.display = 'block';
+          const preview = document.getElementById('cropPreviewImg');
+          preview.src = imgOriginal.src;
+
+          const viewport = document.getElementById('cropViewport');
+          const vw = viewport.clientWidth;
+          const vh = viewport.clientHeight;
+
+          baseScale = Math.max(vw / imgOriginal.naturalWidth, vh / imgOriginal.naturalHeight);
+          zoomFactor = 1;
+          document.getElementById('zoomSlider').value = 1;
+
+          const scaledW = imgOriginal.naturalWidth * baseScale;
+          const scaledH = imgOriginal.naturalHeight * baseScale;
+          offsetX = (vw - scaledW) / 2;
+          offsetY = (vh - scaledH) / 2;
+
+          aplicarTransformacao();
+        };
+        imgOriginal.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function configurarGestosCrop() {
+      const viewport = document.getElementById('cropViewport');
+
+      const iniciar = (x, y) => {
+        if (!imagemNovaCarregada) return;
+        isDragging = true;
+        startX = x - offsetX;
+        startY = y - offsetY;
+      };
+
+      const mover = (x, y) => {
+        if (!isDragging) return;
+        offsetX = x - startX;
+        offsetY = y - startY;
+        limitarBordas();
+        aplicarTransformacao();
+      };
+
+      const parar = () => { isDragging = false; };
+
+      viewport.addEventListener('touchstart', e => iniciar(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      viewport.addEventListener('touchmove', e => {
+        if (isDragging) e.preventDefault();
+        mover(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      viewport.addEventListener('touchend', parar);
+
+      viewport.addEventListener('mousedown', e => iniciar(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+      window.addEventListener('mouseup', parar);
+    }
+
+    function atualizarZoom() {
+      if (!imagemNovaCarregada) return;
+      const viewport = document.getElementById('cropViewport');
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+
+      const oldScale = baseScale * zoomFactor;
+      zoomFactor = parseFloat(document.getElementById('zoomSlider').value);
+      const newScale = baseScale * zoomFactor;
+
+      const centerX = (vw / 2 - offsetX) / oldScale;
+      const centerY = (vh / 2 - offsetY) / oldScale;
+      offsetX = vw / 2 - centerX * newScale;
+      offsetY = vh / 2 - centerY * newScale;
+
+      limitarBordas();
+      aplicarTransformacao();
+    }
+
+    function limitarBordas() {
+      const viewport = document.getElementById('cropViewport');
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const currentScale = baseScale * zoomFactor;
+      const scaledW = imgOriginal.naturalWidth * currentScale;
+      const scaledH = imgOriginal.naturalHeight * currentScale;
+
+      offsetX = Math.min(0, Math.max(vw - scaledW, offsetX));
+      offsetY = Math.min(0, Math.max(vh - scaledH, offsetY));
+    }
+
+    function aplicarTransformacao() {
+      const preview = document.getElementById('cropPreviewImg');
+      const currentScale = baseScale * zoomFactor;
+      preview.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${currentScale})`;
+    }
+
+    function gerarImagemRecortadaBase64() {
+      if (!imagemNovaCarregada) return '';
+      const viewport = document.getElementById('cropViewport');
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const currentScale = baseScale * zoomFactor;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+
+      const sx = -offsetX / currentScale;
+      const sy = -offsetY / currentScale;
+      const sWidth = vw / currentScale;
+      const sHeight = vh / currentScale;
+
+      ctx.drawImage(imgOriginal, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function normalizarTexto(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function filtrarSugestoes(inputEl) {
+      const row = inputEl.closest('.ing-row');
+      const listEl = row.querySelector('.suggestions-list');
+      const termo = normalizarTexto(inputEl.value.trim());
+
+      const matches = catalogoIngredientes.filter(item =>
+        !termo || normalizarTexto(item.nome).includes(termo)
+      ).slice(0, 12);
+
+      if (matches.length === 0) {
+        listEl.style.display = 'none';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      matches.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `
+          <span>${item.nome}</span>
+          <span class="suggestion-badge">${item.classe} • ${item.unidade}</span>
+        `;
+        div.onclick = () => selecionarSugestao(row, item);
+        listEl.appendChild(div);
+      });
+
+      listEl.style.display = 'block';
+    }
+
+    function selecionarSugestao(row, item) {
+      row.querySelector('.ing-nome').value = item.nome;
+
+      const grupoSelect = row.querySelector('.ing-grupo');
+      if ([...grupoSelect.options].some(o => o.value === item.classe)) {
+        grupoSelect.value = item.classe;
+      }
+
+      const unSelect = row.querySelector('.ing-un');
+      if ([...unSelect.options].some(o => o.value === item.unidade)) {
+        unSelect.value = item.unidade;
+      }
+
+      row.querySelector('.suggestions-list').style.display = 'none';
+      row.querySelector('.ing-qtd').focus();
+    }
+
+    function montarOptions(lista, valorAtual) {
+      const unicos = [...new Set([...lista, valorAtual].filter(Boolean))];
+      return unicos.map(item =>
+        `<option value="${item}" ${item === valorAtual ? 'selected' : ''}>${item}</option>`
+      ).join('');
+    }
+
+    function adicionarIngrediente(dadosIng = null) {
+      const container = document.getElementById('containerIngredientes');
+      const idx = container.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'dyn-item ing-row';
+
+      const nomeVal = dadosIng ? dadosIng.nome : '';
+      const qtdVal = (dadosIng && dadosIng.qtdBase !== '' && dadosIng.qtdBase !== null && typeof dadosIng.qtdBase !== 'undefined')
+        ? dadosIng.qtdBase
+        : '';
+      const unVal = dadosIng ? dadosIng.unidade : (parametros.unidades[0] || 'g');
+      const grupoVal = dadosIng ? dadosIng.grupo : (parametros.tipos[0] || 'SECOS');
+
+      div.innerHTML = `
+        <div class="dyn-header">
+          <span>Ingrediente #${idx}</span>
+          <button type="button" class="btn-remove" onclick="removerItem(this, 'ing')">Remover</button>
+        </div>
+        <div class="autocomplete-box">
+          <input type="text" class="ing-nome" value="${nomeVal}" placeholder="Digite para buscar (ex: farinha)..." onfocus="filtrarSugestoes(this)" oninput="filtrarSugestoes(this)">
+          <div class="suggestions-list"></div>
+        </div>
+        <div class="ing-grid">
+          <input type="number" step="any" class="ing-qtd" value="${qtdVal}" placeholder="Qtd (opcional)">
+          <select class="ing-un">${montarOptions(parametros.unidades, unVal)}</select>
+        </div>
+        <label style="margin-top:8px;">Tipo / Classe (Mise en Place)</label>
+        <select class="ing-grupo">${montarOptions(parametros.tipos, grupoVal)}</select>
+      `;
+      container.appendChild(div);
+    }
+
+    function adicionarPasso(textoPasso = '') {
+      const container = document.getElementById('containerPassos');
+      const idx = container.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'dyn-item step-row';
+      div.innerHTML = `
+        <div class="dyn-header">
+          <span>Passo #${idx}</span>
+          <button type="button" class="btn-remove" onclick="removerItem(this, 'step')">Remover</button>
+        </div>
+        <textarea class="step-desc" rows="2" placeholder="Descreva esta etapa do preparo...">${textoPasso}</textarea>
+      `;
+      container.appendChild(div);
+    }
+
+    function removerItem(btn, tipo) {
+      const container = tipo === 'ing'
+        ? document.getElementById('containerIngredientes')
+        : document.getElementById('containerPassos');
+
+      if (container.children.length <= 1) return;
+      btn.closest('.dyn-item').remove();
+
+      Array.from(container.children).forEach((el, i) => {
+        el.querySelector('.dyn-header span').innerText = (tipo === 'ing' ? 'Ingrediente #' : 'Passo #') + (i + 1);
+      });
+    }
+
+    async function enviarReceita() {
+      const nome = document.getElementById('nomeReceita').value.trim();
+      const categoria = document.getElementById('categoriaReceita').value;
+      const tempo = document.getElementById('tempoReceita').value.trim();
+      const porcoesBase = document.getElementById('porcoesBase').value;
+      const rendimentoDesc = document.getElementById('rendimentoDesc').value.trim();
+      const observacoes = document.getElementById('observacoesReceita').value.trim();
+
+      if (!nome || !rendimentoDesc) {
+        alert('Preencha pelo menos o Nome da Receita e o Rendimento Final.');
+        return;
+      }
+
+      const ingredientes = Array.from(document.querySelectorAll('.ing-row')).map(row => {
+        const qtdRaw = row.querySelector('.ing-qtd').value.trim();
+        return {
+          nome: row.querySelector('.ing-nome').value.trim(),
+          qtdBase: qtdRaw === '' ? '' : parseFloat(qtdRaw),
+          unidade: row.querySelector('.ing-un').value,
+          grupo: row.querySelector('.ing-grupo').value
+        };
+      }).filter(i => i.nome !== '');
+
+      const passos = Array.from(document.querySelectorAll('.step-row'))
+        .map(row => row.querySelector('.step-desc').value.trim())
+        .filter(p => p !== '');
+
+      if (ingredientes.length === 0 || passos.length === 0) {
+        alert('Adicione pelo menos 1 ingrediente e 1 passo no modo de preparo.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSalvar');
+      btn.disabled = true;
+      btn.innerText = 'Salvando no banco...';
+
+      const payload = {
+        id: editId,
+        nome,
+        categoria,
+        tempo: tempo || 'Não informado',
+        porcoesBase,
+        rendimentoDesc,
+        observacoes,
+        fotoUrlExistente,
+        fotoBase64: gerarImagemRecortadaBase64(),
+        ingredientes,
+        passos
+      };
+
+      try {
+        const res = await apiPost('salvarOuAtualizarReceita', payload);
+        if (res && res.error) throw new Error(res.error);
+        alert(editId ? 'Receita atualizada com sucesso!' : 'Receita cadastrada com sucesso!');
+        voltarParaLista();
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = editId ? 'Atualizar Receita' : 'Salvar Receita';
+        alert('Erro ao salvar: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

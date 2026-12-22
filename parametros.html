@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Caderno de Família - Painel Master</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Receitas">
+  <meta name="theme-color" content="#C84B31">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --primary: #C84B31;
+      --primary-light: #FDF1ED;
+      --gold: #D49A3A;
+      --text: #221E1D;
+      --muted: #78716C;
+      --border: #EAE2D6;
+      --accent: #2E7D32;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0 10px 0;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .btn-voltar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      color: var(--primary);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ing-add-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ing-add-row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    input[type="text"], select {
+      flex: 1;
+      padding: 11px 13px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FDFBF7;
+      color: var(--text);
+    }
+
+    .btn-add-tag {
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tag-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .tag-del {
+      background: #FDECEA;
+      color: var(--primary);
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-salvar {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>⚙️ Painel Master</h1>
+      <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+    </div>
+
+    <div id="loading" style="text-align:center; padding:40px 0; color:var(--muted);">Carregando parâmetros...</div>
+
+    <div id="content" style="display:none;">
+      <div class="card">
+        <h2>Catálogo de Ingredientes</h2>
+        <div class="ing-add-stack">
+          <input type="text" id="inputIngNome" placeholder="Nome do ingrediente (ex: Farinha de aveia)">
+          <div class="ing-add-row2">
+            <select id="selectIngClasse"></select>
+            <select id="selectIngUnidade"></select>
+            <button class="btn-add-tag" onclick="adicionarCatalogoIngrediente()">+ Incluir</button>
+          </div>
+        </div>
+        <div id="listCatalogo" class="tag-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Categorias de Receitas</h2>
+        <div class="add-row">
+          <input type="text" id="inputCat" placeholder="Ex: SALGADOS">
+          <button class="btn-add-tag" onclick="adicionarItem('categorias', 'inputCat', true)">+ Incluir</button>
+        </div>
+        <div id="listCategorias" class="tag-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Tipos de Mise en Place</h2>
+        <div class="add-row">
+          <input type="text" id="inputTipo" placeholder="Ex: GORDURAS">
+          <button class="btn-add-tag" onclick="adicionarItem('tipos', 'inputTipo', true)">+ Incluir</button>
+        </div>
+        <div id="listTipos" class="tag-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Unidades de Medida</h2>
+        <div class="add-row">
+          <input type="text" id="inputUnidade" placeholder="Ex: colheres de sobremesa">
+          <button class="btn-add-tag" onclick="adicionarItem('unidades', 'inputUnidade', false)">+ Incluir</button>
+        </div>
+        <div id="listUnidades" class="tag-list"></div>
+      </div>
+
+      <button id="btnSalvar" class="btn-salvar" onclick="salvar()">Salvar Parâmetros</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxiYCDuEfjJgWf0_4uVrW5lYWBWWA1AiYeIzuEFpPX2tslRkLxWGJtNlNE0jt5ecc9ecg/exec';
+
+    let dados = { categorias: [], tipos: [], unidades: [], catalogoIngredientes: [] };
+
+    async function apiGet(action, params = {}) {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', action);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const resp = await fetch(url.toString());
+      return resp.json();
+    }
+
+    async function apiPost(action, payload = {}) {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      return resp.json();
+    }
+
+    window.onload = async function() {
+      try {
+        const res = await apiGet('getDadosIniciais');
+        if (res && res.error) throw new Error(res.error);
+        dados = {
+          categorias: res.parametros.categorias || [],
+          tipos: res.parametros.tipos || [],
+          unidades: res.parametros.unidades || [],
+          catalogoIngredientes: res.catalogoIngredientes || []
+        };
+        renderizarTudo();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+      } catch (err) {
+        document.getElementById('loading').innerText = 'Erro ao carregar: ' + err.message;
+      }
+    };
+
+    function voltar() {
+      window.location.href = './index.html';
+    }
+
+    function popularSelectsIngrediente() {
+      const selClasse = document.getElementById('selectIngClasse');
+      const selUn = document.getElementById('selectIngUnidade');
+      selClasse.innerHTML = dados.tipos.map(t => `<option value="${t}">${t}</option>`).join('');
+      selUn.innerHTML = dados.unidades.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+
+    function adicionarCatalogoIngrediente() {
+      const inp = document.getElementById('inputIngNome');
+      const nome = inp.value.trim();
+      if (!nome) return;
+
+      const classe = document.getElementById('selectIngClasse').value || 'SECOS';
+      const unidade = document.getElementById('selectIngUnidade').value || 'g';
+
+      const existenteIdx = dados.catalogoIngredientes.findIndex(
+        i => i.nome.toLowerCase() === nome.toLowerCase()
+      );
+      if (existenteIdx >= 0) {
+        dados.catalogoIngredientes[existenteIdx] = { nome, classe, unidade };
+      } else {
+        dados.catalogoIngredientes.unshift({ nome, classe, unidade });
+      }
+
+      inp.value = '';
+      renderizarCatalogo();
+    }
+
+    function removerCatalogoIngrediente(idx) {
+      dados.catalogoIngredientes.splice(idx, 1);
+      renderizarCatalogo();
+    }
+
+    function renderizarCatalogo() {
+      const container = document.getElementById('listCatalogo');
+      container.innerHTML = '';
+      dados.catalogoIngredientes.forEach((item, idx) => {
+        const tag = document.createElement('div');
+        tag.className = 'tag-item';
+        tag.innerHTML = `
+          <span>${item.nome}</span>
+          <span class="tag-meta">${item.classe} • ${item.unidade}</span>
+          <button class="tag-del" onclick="removerCatalogoIngrediente(${idx})">✕</button>
+        `;
+        container.appendChild(tag);
+      });
+    }
+
+    function adicionarItem(chave, inputId, caixaAlta) {
+      const inp = document.getElementById(inputId);
+      let val = inp.value.trim();
+      if (!val) return;
+      if (caixaAlta) val = val.toUpperCase();
+
+      if (!dados[chave].includes(val)) {
+        dados[chave].push(val);
+        renderizarTudo();
+      }
+      inp.value = '';
+    }
+
+    function removerItem(chave, index) {
+      dados[chave].splice(index, 1);
+      renderizarTudo();
+    }
+
+    function renderizarLista(chave, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      dados[chave].forEach((item, idx) => {
+        const tag = document.createElement('div');
+        tag.className = 'tag-item';
+        tag.innerHTML = `
+          <span>${item}</span>
+          <button class="tag-del" onclick="removerItem('${chave}', ${idx})">✕</button>
+        `;
+        container.appendChild(tag);
+      });
+    }
+
+    function renderizarTudo() {
+      popularSelectsIngrediente();
+      renderizarCatalogo();
+      renderizarLista('categorias', 'listCategorias');
+      renderizarLista('tipos', 'listTipos');
+      renderizarLista('unidades', 'listUnidades');
+    }
+
+    async function salvar() {
+      const btn = document.getElementById('btnSalvar');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      try {
+        const res = await apiPost('salvarParametros', dados);
+        if (res && res.error) throw new Error(res.error);
+        alert('Parâmetros e catálogo salvos com sucesso!');
+        voltar();
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'Salvar Parâmetros';
+        alert('Erro: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

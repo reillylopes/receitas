@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Caderno de Família - Receitas de Reilly Lopes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Receitas">
+  <meta name="theme-color" content="#C84B31">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --primary: #C84B31;
+      --primary-dark: #A33720;
+      --primary-light: #FDF1ED;
+      --gold: #D49A3A;
+      --text: #221E1D;
+      --muted: #78716C;
+      --border: #EAE2D6;
+      --accent: #2E7D32;
+      --danger-bg: #FDECEA;
+      --danger-text: #B42318;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 16px 0 6px 0;
+    }
+
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chef-hat-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(200, 75, 49, 0.28);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.4px;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-nova {
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(200, 75, 49, 0.25);
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 38px 12px 38px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--border);
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #FFF;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(200, 75, 49, 0.25);
+    }
+
+    /* VITRINE DE FOTOS COM BANNER EM DESTAQUE */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .showcase-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: #2C2523;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(34, 30, 29, 0.08);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .showcase-card:active {
+      transform: scale(0.985);
+    }
+
+    .showcase-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .showcase-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #3B2822 0%, #1F1918 100%);
+      color: #F5EFE6;
+      gap: 6px;
+    }
+
+    .showcase-cat-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(34, 30, 29, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .showcase-time-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .showcase-banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 16px 14px 16px;
+      background: linear-gradient(to top, rgba(20, 15, 13, 0.92) 0%, rgba(20, 15, 13, 0.62) 60%, rgba(20, 15, 13, 0) 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .showcase-title {
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+      margin: 0;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .showcase-sub {
+      color: #F3D5A5;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .showcase-cta {
+      background: var(--primary);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* TELA DE DETALHES DA RECEITA */
+    .detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 0 6px 0;
+    }
+
+    .btn-back-gallery {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit-recipe {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-delete-recipe {
+      background: var(--danger-bg);
+      border: 1px solid rgba(180, 35, 24, 0.2);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger-text);
+      cursor: pointer;
+    }
+
+    .hero-detail {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: #221E1D;
+      aspect-ratio: 16 / 10;
+      box-shadow: 0 6px 18px rgba(34, 30, 29, 0.08);
+    }
+
+    .hero-detail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-detail-banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 16px 14px 16px;
+      background: linear-gradient(to top, rgba(20, 15, 13, 0.92) 0%, rgba(20, 15, 13, 0.62) 60%, rgba(20, 15, 13, 0) 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .hero-detail-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.3px;
+      color: #FFFFFF;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(34, 30, 29, 0.04);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .badge.category {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .scaler-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary-light);
+      border: 1px solid rgba(200, 75, 49, 0.2);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .scaler-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .scaler-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-step {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .input-porcoes {
+      width: 52px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 2px;
+      background: #FFF;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .group-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      background: #FDF8EE;
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin: 14px 0 6px 0;
+      display: inline-block;
+    }
+
+    .ing-item {
+      display: flex;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .ing-item:last-child {
+      border-bottom: none;
+    }
+
+    .ing-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #D1C7B8;
+      margin-right: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ing-item.checked .ing-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .ing-item.checked .ing-check::after {
+      content: "✓";
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ing-item.checked .ing-name,
+    .ing-item.checked .ing-qty {
+      text-decoration: line-through;
+      color: var(--muted);
+      opacity: 0.65;
+    }
+
+    .ing-name {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .ing-qty {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-left: 12px;
+      white-space: nowrap;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-item.done .step-num {
+      background: var(--accent);
+    }
+
+    .step-item.done .step-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .step-text {
+      font-size: 16px;
+    }
+
+    .obs-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #FFF9EB;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      font-size: 14px;
+      color: #5C4616;
+    }
+
+    .timer-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF8F3 100%);
+      border: 1.5px solid var(--border);
+    }
+
+    .timer-display {
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      color: var(--text);
+      letter-spacing: 1px;
+      margin: 8px 0 14px 0;
+    }
+
+    .timer-card.ringing {
+      border-color: var(--primary);
+      animation: pulseRing 0.8s infinite alternate;
+    }
+
+    @keyframes pulseRing {
+      from { background: #FFF; box-shadow: 0 0 0 rgba(200, 75, 49, 0.1); }
+      to { background: #FDECEA; box-shadow: 0 0 20px rgba(200, 75, 49, 0.45); }
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn-preset {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .timer-input {
+      width: 90px;
+      padding: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFF;
+    }
+
+    .btn-timer-start {
+      flex: 1;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-timer-pause {
+      flex: 1;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gold);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-timer-reset {
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-timer-stop-alarm {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .loading, .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- VITRINE INICIAL -->
+    <div id="galleryView">
+      <header>
+        <div class="brand-bar">
+          <div class="brand-title">
+            <div class="chef-hat-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+                <line x1="6" y1="17" x2="18" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <h1>Caderno de Família</h1>
+              <div class="brand-sub">Receitas de Reilly Lopes</div>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <button class="btn-icon" onclick="irParaParametros()" title="Painel Master">⚙️</button>
+            <button class="btn-nova" onclick="irParaCadastro()">+ Nova</button>
+          </div>
+        </div>
+
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar receita por nome..." oninput="aplicarFiltros()">
+          <button id="clearSearchBtn" class="clear-search" onclick="limparBusca()">✕</button>
+        </div>
+
+        <div id="categoryChips" class="filter-scroll"></div>
+      </header>
+
+      <div id="loading" class="loading">Abrindo o Caderno de Família...</div>
+      <div id="emptyState" class="empty-state" style="display:none;">Nenhuma receita encontrada para este filtro.</div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </div>
+
+    <!-- DETALHES DA RECEITA -->
+    <div id="detailView" style="display:none;">
+      <div class="detail-topbar">
+        <button class="btn-back-gallery" onclick="voltarVitrine()">← Receitas</button>
+        <div class="detail-actions">
+          <button id="btnEditar" class="btn-edit-recipe" onclick="irParaEdicao()">✏️ Editar</button>
+          <button id="btnApagar" class="btn-delete-recipe" onclick="confirmarExclusao()">🗑️ Apagar</button>
+        </div>
+      </div>
+
+      <div id="heroDetail" class="hero-detail">
+        <img id="detailFoto" src="" alt="Foto da Receita" style="display:none;">
+        <div id="detailNoPhoto" class="showcase-placeholder" style="display:none;">
+          <span style="font-size:34px;">🍽️</span>
+          <span style="font-size:13px; opacity:0.8;">Sem foto cadastrada</span>
+        </div>
+        <span id="detailCatPill" class="showcase-cat-pill"></span>
+        <span id="detailTimePill" class="showcase-time-pill"></span>
+        <div class="hero-detail-banner">
+          <div>
+            <h2 id="detailNome" class="hero-detail-title"></h2>
+            <div id="detailSub" class="showcase-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge-row">
+          <span id="recCategoria" class="badge category"></span>
+          <span id="recTempo" class="badge"></span>
+          <span id="recRendimentoBase" class="badge"></span>
+        </div>
+
+        <div class="scaler-box">
+          <div>
+            <span class="scaler-title">Ajustar para quantas pessoas?</span>
+            <span id="fatorInfo" class="scaler-sub">Receita original (1x)</span>
+          </div>
+          <div class="stepper">
+            <button class="btn-step" onclick="alterarPorcoes(-1)">−</button>
+            <input type="number" id="inputPorcoes" class="input-porcoes" min="1" max="500" value="8" onchange="recalcular()">
+            <button class="btn-step" onclick="alterarPorcoes(1)">+</button>
+          </div>
+        </div>
+
+        <div id="obsContainer" class="obs-box" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Mise en Place</span>
+          <span style="font-size:12px; font-weight:600; color:var(--muted);">Toque para separar</span>
+        </h2>
+        <div id="listaIngredientes"></div>
+      </div>
+
+      <div class="card">
+        <h2>Modo de Preparo</h2>
+        <div id="listaPreparo"></div>
+      </div>
+
+      <div id="timerCard" class="card timer-card">
+        <h2>
+          <span>⏲️ Timer</span>
+          <span style="font-size:12px; font-weight:600; color:var(--muted);">Aviso sonoro</span>
+        </h2>
+
+        <div id="timerDisplay" class="timer-display">15:00</div>
+
+        <div class="timer-presets">
+          <button class="btn-preset" onclick="definirMinutos(5)">+5 min</button>
+          <button class="btn-preset" onclick="definirMinutos(10)">10 min</button>
+          <button class="btn-preset" onclick="definirMinutos(15)">15 min</button>
+          <button class="btn-preset" onclick="definirMinutos(30)">30 min</button>
+          <button class="btn-preset" onclick="definirMinutos(45)">45 min</button>
+        </div>
+
+        <div class="timer-controls">
+          <input type="number" id="timerMinutesInput" class="timer-input" min="1" max="999" value="15" onchange="atualizarInputTimer()">
+          <button id="btnTimerToggle" class="btn-timer-start" onclick="alternarTimer()">Iniciar</button>
+          <button class="btn-timer-reset" onclick="resetarTimer()">Zerar</button>
+        </div>
+
+        <button id="btnStopAlarm" class="btn-timer-stop-alarm" onclick="pararAlarme()">🔔 PARAR ALARME</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxiYCDuEfjJgWf0_4uVrW5lYWBWWA1AiYeIzuEFpPX2tslRkLxWGJtNlNE0jt5ecc9ecg/exec';
+
+    let todasReceitas = [];
+    let receitasFiltradas = [];
+    let parametrosMaster = { categorias: [] };
+    let receitaAtual = null;
+    let categoriaAtiva = 'TODAS';
+
+    async function apiGet(action, params = {}) {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', action);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const resp = await fetch(url.toString());
+      return resp.json();
+    }
+
+    async function apiPost(action, payload = {}) {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      return resp.json();
+    }
+
+    function formatarPessoas(qtd) {
+      const num = Number(qtd) || 1;
+      return num === 1 ? '1 pessoa' : `${num} pessoas`;
+    }
+
+    window.onload = function() {
+      carregarDados();
+    };
+
+    async function carregarDados() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('loading').innerText = 'Abrindo o Caderno de Família...';
+      document.getElementById('galleryGrid').innerHTML = '';
+      try {
+        const payload = await apiGet('getDadosIniciais');
+        if (payload && payload.error) throw new Error(payload.error);
+        inicializar(payload);
+      } catch (err) {
+        document.getElementById('loading').innerText = 'Erro ao carregar: ' + err.message;
+      }
+    }
+
+    function irParaCadastro() {
+      window.location.href = './cadastro.html';
+    }
+
+    function irParaEdicao() {
+      if (receitaAtual) {
+        window.location.href = './cadastro.html?id=' + encodeURIComponent(receitaAtual.id);
+      }
+    }
+
+    function irParaParametros() {
+      window.location.href = './parametros.html';
+    }
+
+    function inicializar(payload) {
+      todasReceitas = payload.receitas || [];
+      parametrosMaster = payload.parametros || { categorias: [] };
+
+      document.getElementById('loading').style.display = 'none';
+      gerarChipsCategorias();
+      aplicarFiltros();
+    }
+
+    function gerarChipsCategorias() {
+      const container = document.getElementById('categoryChips');
+      container.innerHTML = '';
+
+      const catsReceitas = todasReceitas.map(r => r.categoria).filter(Boolean);
+      const todasCats = ['TODAS', ...new Set([...parametrosMaster.categorias, ...catsReceitas])];
+
+      todasCats.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.className = 'chip' + (cat === categoriaAtiva ? ' active' : '');
+        chip.innerText = cat;
+        chip.onclick = () => {
+          categoriaAtiva = cat;
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          aplicarFiltros();
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function limparBusca() {
+      document.getElementById('searchInput').value = '';
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const termo = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').style.display = termo.length > 0 ? 'flex' : 'none';
+
+      receitasFiltradas = todasReceitas
+        .filter(rec => {
+          const bateCategoria = categoriaAtiva === 'TODAS' || rec.categoria === categoriaAtiva;
+          const bateTexto = rec.nome.toLowerCase().includes(termo);
+          return bateCategoria && bateTexto;
+        })
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+
+      renderizarVitrine();
+    }
+
+    function renderizarVitrine() {
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('emptyState');
+      grid.innerHTML = '';
+
+      if (receitasFiltradas.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      receitasFiltradas.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = 'showcase-card';
+        card.onclick = () => abrirDetalhes(rec.id);
+
+        const mediaHtml = rec.fotoUrl
+          ? `<img class="showcase-img" src="${rec.fotoUrl}" alt="${rec.nome}">`
+          : `<div class="showcase-placeholder"><span style="font-size:34px;">👨‍🍳</span><span style="font-size:12px; opacity:0.75;">Toque para ver a receita</span></div>`;
+
+        card.innerHTML = `
+          ${mediaHtml}
+          <span class="showcase-cat-pill">${rec.categoria}</span>
+          <span class="showcase-time-pill">⏱ ${rec.tempo}</span>
+          <div class="showcase-banner">
+            <div>
+              <h3 class="showcase-title">${rec.nome}</h3>
+              <div class="showcase-sub">🍽 ${rec.rendimentoDesc} • Serve ${formatarPessoas(rec.porcoesBase)}</div>
+            </div>
+            <span class="showcase-cta">Ver receita →</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirDetalhes(idReceita) {
+      receitaAtual = todasReceitas.find(r => String(r.id) === String(idReceita));
+      if (!receitaAtual) return;
+
+      document.getElementById('galleryView').style.display = 'none';
+      document.getElementById('detailView').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      document.getElementById('detailNome').innerText = receitaAtual.nome;
+      document.getElementById('detailCatPill').innerText = receitaAtual.categoria;
+      document.getElementById('detailTimePill').innerText = '⏱ ' + receitaAtual.tempo;
+      document.getElementById('detailSub').innerText = `🍽 ${receitaAtual.rendimentoDesc} • Serve ${formatarPessoas(receitaAtual.porcoesBase)}`;
+
+      document.getElementById('recCategoria').innerText = receitaAtual.categoria;
+      document.getElementById('recTempo').innerText = '⏱ ' + receitaAtual.tempo;
+      document.getElementById('recRendimentoBase').innerText = `🍽 Base: ${receitaAtual.rendimentoDesc} (${formatarPessoas(receitaAtual.porcoesBase)})`;
+      document.getElementById('inputPorcoes').value = receitaAtual.porcoesBase;
+
+      const imgEl = document.getElementById('detailFoto');
+      const noPhotoEl = document.getElementById('detailNoPhoto');
+      if (receitaAtual.fotoUrl) {
+        imgEl.src = receitaAtual.fotoUrl;
+        imgEl.style.display = 'block';
+        noPhotoEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        noPhotoEl.style.display = 'flex';
+      }
+
+      const obsBox = document.getElementById('obsContainer');
+      if (receitaAtual.observacoes) {
+        obsBox.style.display = 'block';
+        obsBox.innerHTML = '<strong>Nota:</strong> ' + receitaAtual.observacoes;
+      } else {
+        obsBox.style.display = 'none';
+      }
+
+      renderizarPreparo();
+      recalcular();
+    }
+
+    function voltarVitrine() {
+      pararAlarme();
+      document.getElementById('detailView').style.display = 'none';
+      document.getElementById('galleryView').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function confirmarExclusao() {
+      if (!receitaAtual) return;
+      const ok = confirm(`Deseja realmente apagar a receita "${receitaAtual.nome}"?`);
+      if (!ok) return;
+
+      const btnEdit = document.getElementById('btnEditar');
+      const btnDel = document.getElementById('btnApagar');
+      btnEdit.disabled = true;
+      btnDel.disabled = true;
+      btnDel.innerText = 'Apagando...';
+
+      try {
+        const res = await apiPost('excluirReceita', { id: receitaAtual.id });
+        if (res && res.error) throw new Error(res.error);
+        alert('Receita apagada com sucesso.');
+        voltarVitrine();
+        await carregarDados();
+      } catch (err) {
+        alert('Erro ao apagar: ' + err.message);
+      } finally {
+        btnEdit.disabled = false;
+        btnDel.disabled = false;
+        btnDel.innerText = '🗑️ Apagar';
+      }
+    }
+
+    function alterarPorcoes(delta) {
+      const input = document.getElementById('inputPorcoes');
+      let val = parseInt(input.value) || receitaAtual.porcoesBase;
+      val = Math.max(1, val + delta);
+      input.value = val;
+      recalcular();
+    }
+
+    function formatarNumero(num) {
+      if (Number.isInteger(num)) return num.toString();
+      return Number(num.toFixed(1)).toString().replace('.', ',');
+    }
+
+    function recalcular() {
+      if (!receitaAtual) return;
+      const alvo = Math.max(1, parseInt(document.getElementById('inputPorcoes').value) || receitaAtual.porcoesBase);
+      const fator = alvo / receitaAtual.porcoesBase;
+
+      const fatorFormatado = Number.isInteger(fator) ? fator + 'x' : fator.toFixed(2).replace('.', ',') + 'x';
+      document.getElementById('fatorInfo').innerText = 
+        fator === 1
+          ? `Receita original (${formatarPessoas(alvo)})`
+          : `Ajustado para ${formatarPessoas(alvo)} (${fatorFormatado})`;
+
+      const grupos = {};
+      receitaAtual.ingredientes.forEach(ing => {
+        if (!grupos[ing.grupo]) grupos[ing.grupo] = [];
+        grupos[ing.grupo].push(ing);
+      });
+
+      const container = document.getElementById('listaIngredientes');
+      container.innerHTML = '';
+
+      Object.keys(grupos).forEach(nomeGrupo => {
+        const titulo = document.createElement('div');
+        titulo.className = 'group-title';
+        titulo.innerText = nomeGrupo;
+        container.appendChild(titulo);
+
+        grupos[nomeGrupo].forEach(ing => {
+          const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
+          const qtdTexto = temQtd
+            ? `${formatarNumero(Number(ing.qtdBase) * fator)} ${ing.unidade}`
+            : `${ing.unidade}`;
+
+          const item = document.createElement('div');
+          item.className = 'ing-item';
+          item.onclick = () => item.classList.toggle('checked');
+
+          item.innerHTML = `
+            <div class="ing-check"></div>
+            <div class="ing-name">${ing.nome}</div>
+            <div class="ing-qty">${qtdTexto}</div>
+          `;
+          container.appendChild(item);
+        });
+      });
+    }
+
+    function renderizarPreparo() {
+      const container = document.getElementById('listaPreparo');
+      container.innerHTML = '';
+
+      receitaAtual.passos.forEach(p => {
+        const step = document.createElement('div');
+        step.className = 'step-item';
+        step.onclick = () => step.classList.toggle('done');
+
+        step.innerHTML = `
+          <div class="step-num">${p.passo}</div>
+          <div class="step-text">${p.instrucao}</div>
+        `;
+        container.appendChild(step);
+      });
+    }
+
+    // TIMER COM WEB AUDIO API
+    let timerSeconds = 15 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+    let alarmInterval = null;
+    let audioCtx = null;
+
+    function desbloquearAudioIOS() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function tocarSinoCozinha() {
+      desbloquearAudioIOS();
+      const agora = audioCtx.currentTime;
+      const notas = [880, 1108.73, 1318.51];
+
+      notas.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, agora + idx * 0.14);
+
+        gain.gain.setValueAtTime(0.001, agora + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.35, agora + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, agora + idx * 0.14 + 0.9);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(agora + idx * 0.14);
+        osc.stop(agora + idx * 0.14 + 0.95);
+      });
+    }
+
+    function atualizarDisplayTimer() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('timerDisplay').innerText =
+        String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function definirMinutos(min) {
+      pararAlarme();
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      }
+      document.getElementById('timerMinutesInput').value = min;
+      timerSeconds = min * 60;
+      atualizarDisplayTimer();
+      const btn = document.getElementById('btnTimerToggle');
+      btn.innerText = 'Iniciar';
+      btn.className = 'btn-timer-start';
+    }
+
+    function atualizarInputTimer() {
+      const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 1);
+      definirMinutos(min);
+    }
+
+    function alternarTimer() {
+      desbloquearAudioIOS();
+      pararAlarme();
+
+      const btn = document.getElementById('btnTimerToggle');
+
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.innerText = 'Continuar';
+        btn.className = 'btn-timer-start';
+      } else {
+        if (timerSeconds <= 0) {
+          const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15);
+          timerSeconds = min * 60;
+        }
+        timerRunning = true;
+        btn.innerText = 'Pausar';
+        btn.className = 'btn-timer-pause';
+
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          atualizarDisplayTimer();
+
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.innerText = 'Iniciar';
+            btn.className = 'btn-timer-start';
+            dispararAlarme();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetarTimer() {
+      pararAlarme();
+      clearInterval(timerInterval);
+      timerRunning = false;
+      const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15);
+      timerSeconds = min * 60;
+      atualizarDisplayTimer();
+      const btn = document.getElementById('btnTimerToggle');
+      btn.innerText = 'Iniciar';
+      btn.className = 'btn-timer-start';
+    }
+
+    function dispararAlarme() {
+      document.getElementById('timerCard').classList.add('ringing');
+      document.getElementById('btnStopAlarm').style.display = 'block';
+      tocarSinoCozinha();
+      alarmInterval = setInterval(tocarSinoCozinha, 1800);
+    }
+
+    function pararAlarme() {
+      document.getElementById('timerCard').classList.remove('ringing');
+      document.getElementById('btnStopAlarm').style.display = 'none';
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+  </script>
+</body>
+</html>
