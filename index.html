@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Caderno de Família - Receitas de Reilly Lopes</title>
+  <title>Caderno de Família — Receitas de Reilly Lopes</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Receitas">
+  <meta name="apple-mobile-web-app-title" content="Caderno de Família">
   <meta name="theme-color" content="#C84B31">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -36,7 +36,7 @@
 
     body {
       margin: 0;
-      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.45;
@@ -48,7 +48,7 @@
     }
 
     header {
-      padding: 16px 0 6px 0;
+      padding: 8px 0 6px 0;
     }
 
     .brand-bar {
@@ -63,6 +63,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      cursor: pointer;
     }
 
     .chef-hat-badge {
@@ -195,7 +196,6 @@
       border: 1px solid var(--border);
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .chip.active {
@@ -205,7 +205,6 @@
       box-shadow: 0 2px 6px rgba(200, 75, 49, 0.25);
     }
 
-    /* VITRINE DE FOTOS COM BANNER EM DESTAQUE */
     .gallery-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -222,11 +221,6 @@
       border: 1px solid var(--border);
       box-shadow: 0 6px 18px rgba(34, 30, 29, 0.08);
       cursor: pointer;
-      transition: transform 0.16s ease;
-    }
-
-    .showcase-card:active {
-      transform: scale(0.985);
     }
 
     .showcase-img {
@@ -316,16 +310,14 @@
       padding: 7px 12px;
       border-radius: 10px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
 
-    /* TELA DE DETALHES DA RECEITA */
     .detail-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 14px 0 6px 0;
+      padding: 8px 0 6px 0;
     }
 
     .btn-back-gallery {
@@ -520,9 +512,7 @@
       cursor: pointer;
     }
 
-    .ing-item:last-child {
-      border-bottom: none;
-    }
+    .ing-item:last-child { border-bottom: none; }
 
     .ing-check {
       width: 22px;
@@ -555,11 +545,7 @@
       opacity: 0.65;
     }
 
-    .ing-name {
-      flex: 1;
-      font-size: 16px;
-    }
-
+    .ing-name { flex: 1; font-size: 16px; }
     .ing-qty {
       font-size: 16px;
       font-weight: 800;
@@ -575,9 +561,7 @@
       cursor: pointer;
     }
 
-    .step-item:last-child {
-      margin-bottom: 0;
-    }
+    .step-item:last-child { margin-bottom: 0; }
 
     .step-num {
       width: 28px;
@@ -594,18 +578,9 @@
       margin-top: 2px;
     }
 
-    .step-item.done .step-num {
-      background: var(--accent);
-    }
-
-    .step-item.done .step-text {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-
-    .step-text {
-      font-size: 16px;
-    }
+    .step-item.done .step-num { background: var(--accent); }
+    .step-item.done .step-text { color: var(--muted); text-decoration: line-through; }
+    .step-text { font-size: 16px; }
 
     .obs-box {
       margin-top: 14px;
@@ -737,11 +712,10 @@
 </head>
 <body>
   <div class="container">
-    <!-- VITRINE INICIAL -->
     <div id="galleryView">
       <header>
         <div class="brand-bar">
-          <div class="brand-title">
+          <div class="brand-title" onclick="voltarVitrine()">
             <div class="chef-hat-badge">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
@@ -774,7 +748,6 @@
       <div id="galleryGrid" class="gallery-grid"></div>
     </div>
 
-    <!-- DETALHES DA RECEITA -->
     <div id="detailView" style="display:none;">
       <div class="detail-topbar">
         <button class="btn-back-gallery" onclick="voltarVitrine()">← Receitas</button>
@@ -894,6 +867,9 @@
     }
 
     window.onload = function() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
       carregarDados();
     };
 
@@ -910,24 +886,15 @@
       }
     }
 
-    function irParaCadastro() {
-      window.location.href = './cadastro.html';
-    }
-
+    function irParaCadastro() { window.location.href = './cadastro.html'; }
     function irParaEdicao() {
-      if (receitaAtual) {
-        window.location.href = './cadastro.html?id=' + encodeURIComponent(receitaAtual.id);
-      }
+      if (receitaAtual) window.location.href = './cadastro.html?id=' + encodeURIComponent(receitaAtual.id);
     }
-
-    function irParaParametros() {
-      window.location.href = './parametros.html';
-    }
+    function irParaParametros() { window.location.href = './parametros.html'; }
 
     function inicializar(payload) {
       todasReceitas = payload.receitas || [];
       parametrosMaster = payload.parametros || { categorias: [] };
-
       document.getElementById('loading').style.display = 'none';
       gerarChipsCategorias();
       aplicarFiltros();
@@ -936,7 +903,6 @@
     function gerarChipsCategorias() {
       const container = document.getElementById('categoryChips');
       container.innerHTML = '';
-
       const catsReceitas = todasReceitas.map(r => r.categoria).filter(Boolean);
       const todasCats = ['TODAS', ...new Set([...parametrosMaster.categorias, ...catsReceitas])];
 
@@ -992,7 +958,7 @@
         card.onclick = () => abrirDetalhes(rec.id);
 
         const mediaHtml = rec.fotoUrl
-          ? `<img class="showcase-img" src="${rec.fotoUrl}" alt="${rec.nome}">`
+          ? `<img class="showcase-img" src="${rec.fotoUrl}" alt="${rec.nome}" loading="lazy">`
           : `<div class="showcase-placeholder"><span style="font-size:34px;">👨‍🍳</span><span style="font-size:12px; opacity:0.75;">Toque para ver a receita</span></div>`;
 
         card.innerHTML = `
@@ -1061,8 +1027,7 @@
 
     async function confirmarExclusao() {
       if (!receitaAtual) return;
-      const ok = confirm(`Deseja realmente apagar a receita "${receitaAtual.nome}"?`);
-      if (!ok) return;
+      if (!confirm(`Deseja realmente apagar a receita "${receitaAtual.nome}"?`)) return;
 
       const btnEdit = document.getElementById('btnEditar');
       const btnDel = document.getElementById('btnApagar');
@@ -1087,8 +1052,7 @@
 
     function alterarPorcoes(delta) {
       const input = document.getElementById('inputPorcoes');
-      let val = parseInt(input.value) || receitaAtual.porcoesBase;
-      val = Math.max(1, val + delta);
+      const val = Math.max(1, (parseInt(input.value) || receitaAtual.porcoesBase) + delta);
       input.value = val;
       recalcular();
     }
@@ -1102,12 +1066,10 @@
       if (!receitaAtual) return;
       const alvo = Math.max(1, parseInt(document.getElementById('inputPorcoes').value) || receitaAtual.porcoesBase);
       const fator = alvo / receitaAtual.porcoesBase;
-
       const fatorFormatado = Number.isInteger(fator) ? fator + 'x' : fator.toFixed(2).replace('.', ',') + 'x';
-      document.getElementById('fatorInfo').innerText = 
-        fator === 1
-          ? `Receita original (${formatarPessoas(alvo)})`
-          : `Ajustado para ${formatarPessoas(alvo)} (${fatorFormatado})`;
+
+      document.getElementById('fatorInfo').innerText =
+        fator === 1 ? `Receita original (${formatarPessoas(alvo)})` : `Ajustado para ${formatarPessoas(alvo)} (${fatorFormatado})`;
 
       const grupos = {};
       receitaAtual.ingredientes.forEach(ing => {
@@ -1126,14 +1088,10 @@
 
         grupos[nomeGrupo].forEach(ing => {
           const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-          const qtdTexto = temQtd
-            ? `${formatarNumero(Number(ing.qtdBase) * fator)} ${ing.unidade}`
-            : `${ing.unidade}`;
-
+          const qtdTexto = temQtd ? `${formatarNumero(Number(ing.qtdBase) * fator)} ${ing.unidade}` : `${ing.unidade}`;
           const item = document.createElement('div');
           item.className = 'ing-item';
           item.onclick = () => item.classList.toggle('checked');
-
           item.innerHTML = `
             <div class="ing-check"></div>
             <div class="ing-name">${ing.nome}</div>
@@ -1147,12 +1105,10 @@
     function renderizarPreparo() {
       const container = document.getElementById('listaPreparo');
       container.innerHTML = '';
-
       receitaAtual.passos.forEach(p => {
         const step = document.createElement('div');
         step.className = 'step-item';
         step.onclick = () => step.classList.toggle('done');
-
         step.innerHTML = `
           <div class="step-num">${p.passo}</div>
           <div class="step-text">${p.instrucao}</div>
@@ -1161,7 +1117,6 @@
       });
     }
 
-    // TIMER COM WEB AUDIO API
     let timerSeconds = 15 * 60;
     let timerInterval = null;
     let timerRunning = false;
@@ -1173,29 +1128,22 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
     function tocarSinoCozinha() {
       desbloquearAudioIOS();
       const agora = audioCtx.currentTime;
-      const notas = [880, 1108.73, 1318.51];
-
-      notas.forEach((freq, idx) => {
+      [880, 1108.73, 1318.51].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, agora + idx * 0.14);
-
         gain.gain.setValueAtTime(0.001, agora + idx * 0.14);
         gain.gain.exponentialRampToValueAtTime(0.35, agora + idx * 0.14 + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0001, agora + idx * 0.14 + 0.9);
-
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-
         osc.start(agora + idx * 0.14);
         osc.stop(agora + idx * 0.14 + 0.95);
       });
@@ -1210,10 +1158,7 @@
 
     function definirMinutos(min) {
       pararAlarme();
-      if (timerRunning) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-      }
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
       document.getElementById('timerMinutesInput').value = min;
       timerSeconds = min * 60;
       atualizarDisplayTimer();
@@ -1223,16 +1168,13 @@
     }
 
     function atualizarInputTimer() {
-      const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 1);
-      definirMinutos(min);
+      definirMinutos(Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 1));
     }
 
     function alternarTimer() {
       desbloquearAudioIOS();
       pararAlarme();
-
       const btn = document.getElementById('btnTimerToggle');
-
       if (timerRunning) {
         clearInterval(timerInterval);
         timerRunning = false;
@@ -1240,17 +1182,14 @@
         btn.className = 'btn-timer-start';
       } else {
         if (timerSeconds <= 0) {
-          const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15);
-          timerSeconds = min * 60;
+          timerSeconds = (Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15)) * 60;
         }
         timerRunning = true;
         btn.innerText = 'Pausar';
         btn.className = 'btn-timer-pause';
-
         timerInterval = setInterval(() => {
           timerSeconds--;
           atualizarDisplayTimer();
-
           if (timerSeconds <= 0) {
             clearInterval(timerInterval);
             timerRunning = false;
@@ -1266,8 +1205,7 @@
       pararAlarme();
       clearInterval(timerInterval);
       timerRunning = false;
-      const min = Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15);
-      timerSeconds = min * 60;
+      timerSeconds = (Math.max(1, parseInt(document.getElementById('timerMinutesInput').value) || 15)) * 60;
       atualizarDisplayTimer();
       const btn = document.getElementById('btnTimerToggle');
       btn.innerText = 'Iniciar';
@@ -1284,10 +1222,7 @@
     function pararAlarme() {
       document.getElementById('timerCard').classList.remove('ringing');
       document.getElementById('btnStopAlarm').style.display = 'none';
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
-      }
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
     }
   </script>
 </body>
