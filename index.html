@@ -225,7 +225,8 @@
     .ing-item.checked .ing-check::after { content: "✓"; color: #fff; font-size: 12px; font-weight: 900; }
     .ing-item.checked .ing-name { text-decoration: line-through; color: var(--muted); }
     .ing-name { flex: 1; font-size: 14px; font-weight: 500; }
-    .ing-qty { font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .ing-qty { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; text-align: right; }
+    .ing-grams { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 
     .passo-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F3EEE7; }
     .passo-item:last-child { border-bottom: none; }
@@ -284,10 +285,24 @@
     .passo-row {
       display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
       background: #FDFBF8; border: 1px solid var(--border); padding: 10px; border-radius: 12px;
+      transition: opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .passo-row.dragging {
+      opacity: 0.65;
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(200, 75, 49, 0.18);
     }
     .passo-row-top { display: flex; gap: 6px; align-items: center; }
-    .passo-parte { width: 118px; flex-shrink: 0; }
-    .passo-timer-input { width: 92px; flex-shrink: 0; }
+    .drag-handle {
+      width: 30px; height: 32px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--muted); cursor: grab;
+      border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      touch-action: none; user-select: none;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); }
+    .passo-parte { width: 108px; flex-shrink: 0; }
+    .passo-timer-input { width: 82px; flex-shrink: 0; }
 
     .crop-box {
       width: 100%; aspect-ratio: 16 / 10; border-radius: 14px;
@@ -341,7 +356,7 @@
 
     <!-- VIEW 1: VITRINE -->
     <div id="homeView">
-      <input type="text" id="buscaInput" class="search-box" placeholder="🔍 Buscar receita..." oninput="renderVitrine()">
+      <input type="text" id="buscaInput" class="search-box" placeholder="🔍 Buscar por receita ou ingrediente..." oninput="renderVitrine()">
       <div id="chipsRow" class="chips-row"></div>
       <div id="showcaseGrid" class="showcase-grid"></div>
     </div>
@@ -473,12 +488,12 @@
           <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1" oninput="desenharCrop()" style="width:100%;">
         </div>
 
-        <label style="margin-top:16px;">Ingredientes</label>
+        <label style="margin-top:16px;">Ingredientes (novos itens salvam automaticamente na lista padrão)</label>
         <datalist id="catalogoDatalist"></datalist>
         <div id="cadIngsList"></div>
         <button type="button" class="btn-secondary" style="width:100%; margin-top:6px;" onclick="addIngRow()">+ Adicionar Ingrediente</button>
 
-        <label style="margin-top:16px;">Modo de Preparo (Etapas &amp; Timers de Espera)</label>
+        <label style="margin-top:16px;">Modo de Preparo (arraste ⠿ para reordenar etapas)</label>
         <div id="cadPassosList"></div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="addPassoRow('', 'GERAL', '')">+ Passo de preparo</button>
@@ -537,9 +552,56 @@
     let parametros = {
       categorias: ['PRATO PRINCIPAL', 'MASSAS', 'BOLOS', 'PÃES'],
       tipos: ['LÍQUIDOS', 'SECOS', 'BASE CREMOSA', 'INCLUSÕES', 'TEMPEROS'],
-      unidades: ['g', 'kg', 'ml', 'L', 'un', 'colheres de sopa', 'colheres de chá', 'a gosto']
+      unidades: ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto']
     };
     const partesPadrao = ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA'];
+
+    // Tabela de conversão culinária aproximada para gramas (xícara = 240 ml, cs = 15 ml, cchá = 5 ml)
+    const DENSIDADE_SECOS = [
+      { keys: ['farinha de trigo', 'trigo', 'fuba', 'fubá'], xic: 120, cs: 8, cc: 2.5 },
+      { keys: ['farinha de mandioca'], xic: 180, cs: 9, cc: 3 },
+      { keys: ['farinha de rosca'], xic: 80, cs: 5, cc: 1.5 },
+      { keys: ['amido', 'maizena', 'polvilho doce'], xic: 130, cs: 9, cc: 3 },
+      { keys: ['polvilho azedo'], xic: 115, cs: 8, cc: 2.5 },
+      { keys: ['acucar cristal', 'açúcar cristal', 'demerara'], xic: 200, cs: 13.5, cc: 4.5 },
+      { keys: ['acucar mascavo', 'açúcar mascavo'], xic: 180, cs: 12, cc: 4 },
+      { keys: ['acucar de confeiteiro', 'açúcar de confeiteiro'], xic: 140, cs: 9.5, cc: 3 },
+      { keys: ['acucar', 'açúcar'], xic: 190, cs: 12, cc: 4 },
+      { keys: ['cacau'], xic: 75, cs: 5, cc: 2 },
+      { keys: ['chocolate em po', 'chocolate em pó', 'achocolatado', 'nescau', 'toddy'], xic: 90, cs: 6, cc: 2 },
+      { keys: ['aveia'], xic: 90, cs: 6, cc: 2 },
+      { keys: ['coco ralado'], xic: 80, cs: 5, cc: 1.5 },
+      { keys: ['queijo ralado', 'parmesao', 'parmesão'], xic: 80, cs: 5, cc: 1.5 },
+      { keys: ['manteiga', 'margarina'], xic: 200, cs: 14, cc: 4.5 },
+      { keys: ['fermento quimico', 'fermento químico', 'fermento em po', 'fermento em pó', 'bicarbonato'], xic: 220, cs: 14, cc: 4.5 },
+      { keys: ['fermento biologico', 'fermento biológico', 'fermento seco'], xic: 160, cs: 10, cc: 3.5 },
+      { keys: ['sal'], xic: 280, cs: 15, cc: 5 },
+      { keys: ['arroz'], xic: 200, cs: 13, cc: 4 },
+      { keys: ['castanha', 'nozes', 'amendoa', 'amêndoa'], xic: 140, cs: 9, cc: 3 },
+      { keys: ['mel'], xic: 300, cs: 18, cc: 6 }
+    ];
+
+    function normalizarTexto(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function calcularGramasAprox(nome, qtd, unidade) {
+      const n = Number(qtd);
+      if (!n || isNaN(n)) return null;
+      const un = normalizarTexto(unidade).trim();
+      let tipoUn = null;
+      if (un.includes('xic')) tipoUn = 'xic';
+      else if (un.includes('sopa') || un === 'cs') tipoUn = 'cs';
+      else if (un.includes('cha') || un === 'cc') tipoUn = 'cc';
+      if (!tipoUn) return null;
+
+      const nomeNorm = normalizarTexto(nome);
+      const match = DENSIDADE_SECOS.find(d => d.keys.some(k => nomeNorm.includes(normalizarTexto(k))));
+      if (!match) return null;
+
+      const g = Math.round(n * match[tipoUn]);
+      return g > 0 ? g : null;
+    }
 
     let catalogo = [];
     let categoriaAtiva = 'TODAS';
@@ -664,12 +726,14 @@
     }
 
     function renderVitrine() {
-      const q = (document.getElementById('buscaInput').value || '').toLowerCase().trim();
+      const q = normalizarTexto((document.getElementById('buscaInput').value || '').trim());
       const filtradas = receitas
         .filter(r => {
           const okCat = categoriaAtiva === 'TODAS' || r.categoria.toUpperCase() === categoriaAtiva.toUpperCase();
-          const okQ = !q || r.nome.toLowerCase().includes(q);
-          return okCat && okQ;
+          if (!q) return okCat;
+          const bateNome = normalizarTexto(r.nome).includes(q);
+          const bateIngrediente = (r.ingredientes || []).some(ing => normalizarTexto(ing.nome).includes(q));
+          return okCat && (bateNome || bateIngrediente);
         })
         .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
 
@@ -783,7 +847,11 @@
 
           grupos[nomeGrupo].forEach(ing => {
             const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-            const qtdTexto = temQtd ? `${formatarNumero(Number(ing.qtdBase) * fator)} ${ing.unidade}` : `${ing.unidade}`;
+            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
+            const gramasAprox = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
+            const gramasHtml = gramasAprox ? `<span class="ing-grams">(~${gramasAprox} g)</span>` : '';
+            const qtdTexto = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade} ${gramasHtml}` : `${ing.unidade}`;
+
             const item = document.createElement('div');
             item.className = 'ing-item';
             item.onclick = () => item.classList.toggle('checked');
@@ -920,7 +988,9 @@
 
       const linhas = [`🛒 Lista de Compras — ${receitaAtual.nome} (${formatarPessoas(porcoesAtuais)})`, ''];
       consolidado.forEach(item => {
-        const qtdStr = item.qtd !== null ? `${formatarNumero(item.qtd)} ${item.unidade}` : item.unidade;
+        const gramas = item.qtd !== null ? calcularGramasAprox(item.nome, item.qtd, item.unidade) : null;
+        const gText = gramas ? ` (~${gramas} g)` : '';
+        const qtdStr = item.qtd !== null ? `${formatarNumero(item.qtd)} ${item.unidade}${gText}` : item.unidade;
         linhas.push(`• ${item.nome}${qtdStr ? ` — ${qtdStr}` : ''}`);
       });
 
@@ -1062,20 +1132,68 @@
       if (found.grupo) row.querySelector('.ing-grupo').value = found.grupo;
     }
 
+    // Drag & Drop para reordenar etapas (Desktop + Touch no iPhone)
+    let draggedPasso = null;
+
+    function ativarDragPasso(div) {
+      const handle = div.querySelector('.drag-handle');
+      const container = document.getElementById('cadPassosList');
+
+      div.addEventListener('dragstart', () => {
+        draggedPasso = div;
+        div.classList.add('dragging');
+      });
+      div.addEventListener('dragend', () => {
+        div.classList.remove('dragging');
+        draggedPasso = null;
+      });
+      div.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (!draggedPasso || draggedPasso === div) return;
+        const rect = div.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > rect.height / 2;
+        container.insertBefore(draggedPasso, after ? div.nextSibling : div);
+      });
+
+      handle.addEventListener('touchstart', () => {
+        draggedPasso = div;
+        div.classList.add('dragging');
+      }, { passive: true });
+      handle.addEventListener('touchmove', e => {
+        if (!draggedPasso) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        const alvoRow = target ? target.closest('.passo-row') : null;
+        if (alvoRow && alvoRow !== draggedPasso && alvoRow.parentElement === container) {
+          const rect = alvoRow.getBoundingClientRect();
+          const after = (touch.clientY - rect.top) > rect.height / 2;
+          container.insertBefore(draggedPasso, after ? alvoRow.nextSibling : alvoRow);
+        }
+      }, { passive: false });
+      handle.addEventListener('touchend', () => {
+        if (draggedPasso) draggedPasso.classList.remove('dragging');
+        draggedPasso = null;
+      });
+    }
+
     function addPassoRow(txt, parte, timerMin) {
       const ativo = document.getElementById('cadMultiEtapas').checked;
       const parteVal = (parte || 'GERAL').toUpperCase();
       const ptOpts = partesPadrao.map(pt => `<option value="${pt}" ${parteVal === pt ? 'selected' : ''}>${pt}</option>`).join('');
       const div = document.createElement('div');
       div.className = 'passo-row';
+      div.draggable = true;
       div.innerHTML = `
         <div class="passo-row-top">
+          <div class="drag-handle" title="Arraste para reordenar">⠿</div>
           <select class="passo-parte ${ativo ? '' : 'hidden'}">${ptOpts}</select>
           <input type="number" class="passo-timer-input" min="0" placeholder="⏱ min" value="${timerMin || ''}" title="Timer em minutos (opcional)">
           <button type="button" class="btn-danger" style="margin-left:auto; padding:6px 10px;" onclick="this.closest('.passo-row').remove()">Remover</button>
         </div>
         <textarea class="passo-input" rows="2" placeholder="Ex: Esperar 15 minutos ou descreva a etapa...">${txt || ''}</textarea>
       `;
+      ativarDragPasso(div);
       document.getElementById('cadPassosList').appendChild(div);
     }
 
