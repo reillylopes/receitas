@@ -477,7 +477,7 @@
 
         <label class="toggle-etapas">
           <input type="checkbox" id="cadMultiEtapas" onchange="alternarModoEtapas()">
-          <span>Receita com múltiplas etapas (separar Massa, Recheio, Molho)</span>
+          <span>Receita com múltiplas etapas (separar Massa, Recheio, Molho, Montagem...)</span>
         </label>
 
         <label>Foto da Receita (arraste para enquadrar)</label>
@@ -524,6 +524,15 @@
       </div>
 
       <div class="card">
+        <div class="card-header"><h3>Etapas do Preparo</h3></div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="pNewEtapa" placeholder="Ex: MONTAGEM">
+          <button class="btn-primary" onclick="addParam('etapasPreparo','pNewEtapa')">+</button>
+        </div>
+        <div id="pListEtapa"></div>
+      </div>
+
+      <div class="card">
         <div class="card-header"><h3>Tipos de Mise en Place</h3></div>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <input type="text" id="pNewTipo" placeholder="Ex: TEMPEROS">
@@ -552,11 +561,10 @@
     let parametros = {
       categorias: ['PRATO PRINCIPAL', 'MASSAS', 'BOLOS', 'PÃES'],
       tipos: ['LÍQUIDOS', 'SECOS', 'BASE CREMOSA', 'INCLUSÕES', 'TEMPEROS'],
-      unidades: ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto']
+      unidades: ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto'],
+      etapasPreparo: ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM']
     };
-    const partesPadrao = ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA'];
 
-    // Tabela de conversão culinária aproximada para gramas (xícara = 240 ml, cs = 15 ml, cchá = 5 ml)
     const DENSIDADE_SECOS = [
       { keys: ['farinha de trigo', 'trigo', 'fuba', 'fubá'], xic: 120, cs: 8, cc: 2.5 },
       { keys: ['farinha de mandioca'], xic: 180, cs: 9, cc: 3 },
@@ -601,6 +609,15 @@
 
       const g = Math.round(n * match[tipoUn]);
       return g > 0 ? g : null;
+    }
+
+    function obterOpcoesEtapas(valorAtual) {
+      const base = (Array.isArray(parametros.etapasPreparo) && parametros.etapasPreparo.length)
+        ? parametros.etapasPreparo
+        : ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM'];
+      const val = String(valorAtual || 'GERAL').toUpperCase();
+      const lista = base.includes(val) ? base : [...base, val];
+      return lista.map(pt => `<option value="${pt}" ${pt === val ? 'selected' : ''}>${pt}</option>`).join('');
     }
 
     let catalogo = [];
@@ -689,7 +706,14 @@
         const res = await apiGet('getDadosIniciais');
         receitas = res.receitas || [];
         if (res.parametros) {
-          parametros = res.parametros;
+          parametros = {
+            categorias: res.parametros.categorias || ['PRATO PRINCIPAL', 'MASSAS', 'BOLOS', 'PÃES'],
+            tipos: res.parametros.tipos || ['LÍQUIDOS', 'SECOS', 'BASE CREMOSA', 'INCLUSÕES', 'TEMPEROS'],
+            unidades: res.parametros.unidades || ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto'],
+            etapasPreparo: (Array.isArray(res.parametros.etapasPreparo) && res.parametros.etapasPreparo.length)
+              ? res.parametros.etapasPreparo
+              : ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM']
+          };
           if (!parametros.categorias.includes('PRATO PRINCIPAL')) {
             parametros.categorias.unshift('PRATO PRINCIPAL');
           }
@@ -1107,8 +1131,7 @@
       const ativo = document.getElementById('cadMultiEtapas').checked;
       const row = document.createElement('div');
       row.className = `ing-row ${ativo ? 'com-etapas' : ''}`;
-      const parteVal = (ing && ing.parte ? ing.parte : 'GERAL').toUpperCase();
-      const ptOpts = partesPadrao.map(pt => `<option value="${pt}" ${parteVal === pt ? 'selected' : ''}>${pt}</option>`).join('');
+      const ptOpts = obterOpcoesEtapas(ing && ing.parte ? ing.parte : 'GERAL');
       const unOpts = (parametros.unidades || []).map(u => `<option value="${u}" ${ing && ing.unidade === u ? 'selected' : ''}>${u}</option>`).join('');
       const grOpts = (parametros.tipos || []).map(t => `<option value="${t}" ${ing && ing.grupo === t ? 'selected' : ''}>${t}</option>`).join('');
       const qtdVal = (ing && ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined') ? ing.qtdBase : '';
@@ -1132,7 +1155,6 @@
       if (found.grupo) row.querySelector('.ing-grupo').value = found.grupo;
     }
 
-    // Drag & Drop para reordenar etapas (Desktop + Touch no iPhone)
     let draggedPasso = null;
 
     function ativarDragPasso(div) {
@@ -1179,8 +1201,7 @@
 
     function addPassoRow(txt, parte, timerMin) {
       const ativo = document.getElementById('cadMultiEtapas').checked;
-      const parteVal = (parte || 'GERAL').toUpperCase();
-      const ptOpts = partesPadrao.map(pt => `<option value="${pt}" ${parteVal === pt ? 'selected' : ''}>${pt}</option>`).join('');
+      const ptOpts = obterOpcoesEtapas(parte || 'GERAL');
       const div = document.createElement('div');
       div.className = 'passo-row';
       div.draggable = true;
@@ -1305,14 +1326,20 @@
         ).join('');
       };
       renderList('pListCat', 'categorias');
+      renderList('pListEtapa', 'etapasPreparo');
       renderList('pListTipo', 'tipos');
       renderList('pListUn', 'unidades');
     }
     function addParam(key, inputId) {
-      const val = document.getElementById(inputId).value.trim();
+      let val = document.getElementById(inputId).value.trim();
       if (!val) return;
+      if (key === 'etapasPreparo' || key === 'categorias' || key === 'tipos') {
+        val = val.toUpperCase();
+      }
       if (!parametros[key]) parametros[key] = [];
-      parametros[key].push(val);
+      if (!parametros[key].includes(val)) {
+        parametros[key].push(val);
+      }
       document.getElementById(inputId).value = '';
       renderParams();
     }
