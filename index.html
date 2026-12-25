@@ -26,14 +26,12 @@
       --accent: #C84B31;
       --accent-soft: #FBECE8;
 
-      /* Paleta Modo de Preparo (Verde clarinho) */
       --prep-bg: #F0F7F2;
       --prep-border: #C6E2CF;
       --prep-text: #2D6A4F;
       --prep-timer-bg: #E4F1E8;
       --prep-timer-border: #B9DBC4;
 
-      /* Paleta Lista de Compras (Azul clarinho) */
       --shop-bg: #EFF5FB;
       --shop-border: #C5D9EE;
       --shop-text: #255785;
@@ -195,20 +193,12 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 16px; margin-top: 14px;
     }
-    .card-prep {
-      background: var(--prep-bg);
-      border-color: var(--prep-border);
-    }
+    .card-prep { background: var(--prep-bg); border-color: var(--prep-border); }
     .card-prep h3 { color: var(--prep-text) !important; }
-    .card-shop {
-      background: var(--shop-bg);
-      border-color: var(--shop-border);
-    }
+    .card-shop { background: var(--shop-bg); border-color: var(--shop-border); }
     .card-shop h3 { color: var(--shop-text) !important; }
     .card-shop .btn-secondary {
-      color: var(--shop-text);
-      border-color: var(--shop-border);
-      background: #FFFFFF;
+      color: var(--shop-text); border-color: var(--shop-border); background: #FFFFFF;
     }
 
     .card-header {
@@ -240,20 +230,14 @@
       border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-top: 10px; background: #FDFBF8;
     }
-    .parte-box-prep {
-      border-color: var(--prep-border);
-      background: rgba(255, 255, 255, 0.55);
-    }
+    .parte-box-prep { border-color: var(--prep-border); background: rgba(255, 255, 255, 0.55); }
     .parte-badge {
       display: inline-block; font-size: 11px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.6px;
       background: var(--accent-soft); color: var(--accent);
       padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
     }
-    .parte-badge-prep {
-      background: #D9EDE0;
-      color: var(--prep-text);
-    }
+    .parte-badge-prep { background: #D9EDE0; color: var(--prep-text); }
     .grupo-title {
       font-size: 11px; font-weight: 800; color: var(--muted);
       letter-spacing: 0.7px; margin: 10px 0 4px; padding-bottom: 3px;
@@ -285,11 +269,9 @@
     .passo-body { flex: 1; min-width: 0; }
     .passo-txt { font-size: 14px; color: var(--text); }
 
-    /* Timer dentro do Modo de Preparo segue o verde clarinho */
     .step-timer-card {
       margin-top: 8px; padding: 10px 12px; border-radius: 12px;
-      background: var(--prep-timer-bg);
-      border: 1px solid var(--prep-timer-border);
+      background: var(--prep-timer-bg); border: 1px solid var(--prep-timer-border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .step-timer-card.done-alert { background: #CDEBD6; border-color: var(--ok); }
@@ -500,7 +482,7 @@
         <input type="hidden" id="cadFotoExistente">
 
         <label>Nome da Receita *</label>
-        <input type="text" id="cadNome" required placeholder="Ex: Nhoque Recheado">
+        <input type="text" id="cadNome" required placeholder="Ex: Cookie">
 
         <div class="grid-2">
           <div>
@@ -509,18 +491,18 @@
           </div>
           <div>
             <label>Tempo</label>
-            <input type="text" id="cadTempo" placeholder="Ex: 50 min">
+            <input type="text" id="cadTempo" placeholder="Ex: 1h">
           </div>
         </div>
 
         <div class="grid-2">
           <div>
             <label>Rendimento</label>
-            <input type="text" id="cadRendDesc" placeholder="Ex: 1 travessa">
+            <input type="text" id="cadRendDesc" placeholder="Ex: 110 und">
           </div>
           <div>
             <label>Serve quantas pessoas?</label>
-            <input type="number" id="cadPorcoes" min="1" value="6">
+            <input type="number" id="cadPorcoes" min="1" value="10">
           </div>
         </div>
 
@@ -642,6 +624,10 @@
       return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     }
 
+    function isUnidadeAGosto(unidade) {
+      return normalizarTexto(unidade).includes('gosto');
+    }
+
     function calcularGramasAprox(nome, qtd, unidade) {
       const n = Number(qtd);
       if (!n || isNaN(n)) return null;
@@ -658,6 +644,24 @@
 
       const g = Math.round(n * match[tipoUn]);
       return g > 0 ? g : null;
+    }
+
+    // Formatação única para tela, lista de compras e PDF (nunca mostra "0 a gosto")
+    function formatarQtdIngrediente(ing, fator) {
+      const un = String(ing.unidade || '').trim();
+      const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0;
+
+      if (isUnidadeAGosto(un) || !temQtd) {
+        return { texto: un, html: un };
+      }
+
+      const qtdCalc = Number(ing.qtdBase) * fator;
+      const gramasAprox = calcularGramasAprox(ing.nome, qtdCalc, un);
+      const base = `${formatarNumero(qtdCalc)} ${un}`;
+      return {
+        texto: gramasAprox ? `${base} (~${gramasAprox} g)` : base,
+        html: gramasAprox ? `${base} <span class="ing-grams">(~${gramasAprox} g)</span>` : base
+      };
     }
 
     function obterOpcoesEtapas(valorAtual) {
@@ -919,19 +923,14 @@
           parteWrap.appendChild(gTitle);
 
           grupos[nomeGrupo].forEach(ing => {
-            const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
-            const gramasAprox = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
-            const gramasHtml = gramasAprox ? `<span class="ing-grams">(~${gramasAprox} g)</span>` : '';
-            const qtdTexto = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade} ${gramasHtml}` : `${ing.unidade}`;
-
+            const qtdFmt = formatarQtdIngrediente(ing, fator);
             const item = document.createElement('div');
             item.className = 'ing-item';
             item.onclick = () => item.classList.toggle('checked');
             item.innerHTML = `
               <div class="ing-check"></div>
               <div class="ing-name">${ing.nome}</div>
-              <div class="ing-qty">${qtdTexto}</div>
+              <div class="ing-qty">${qtdFmt.html}</div>
             `;
             parteWrap.appendChild(item);
           });
@@ -1049,22 +1048,20 @@
         if (!nome) return;
         const un = (ing.unidade || '').trim();
         const chave = `${nome.toLowerCase()}||${un.toLowerCase()}`;
-        const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
+        const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0 && !isUnidadeAGosto(un);
 
         if (!consolidado.has(chave)) {
-          consolidado.set(chave, { nome, unidade: un, qtd: temQtd ? Number(ing.qtdBase) * fator : null });
-        } else {
+          consolidado.set(chave, { nome, unidade: un, qtdBase: temQtd ? Number(ing.qtdBase) : '' });
+        } else if (temQtd) {
           const atual = consolidado.get(chave);
-          if (temQtd) atual.qtd = (atual.qtd || 0) + Number(ing.qtdBase) * fator;
+          atual.qtdBase = (Number(atual.qtdBase) || 0) + Number(ing.qtdBase);
         }
       });
 
       const linhas = [`🛒 Lista de Compras — ${receitaAtual.nome} (${formatarPessoas(porcoesAtuais)})`, ''];
       consolidado.forEach(item => {
-        const gramas = item.qtd !== null ? calcularGramasAprox(item.nome, item.qtd, item.unidade) : null;
-        const gText = gramas ? ` (~${gramas} g)` : '';
-        const qtdStr = item.qtd !== null ? `${formatarNumero(item.qtd)} ${item.unidade}${gText}` : item.unidade;
-        linhas.push(`• ${item.nome}${qtdStr ? ` — ${qtdStr}` : ''}`);
+        const qtdFmt = formatarQtdIngrediente(item, fator);
+        linhas.push(`• ${item.nome}${qtdFmt.texto ? ` — ${qtdFmt.texto}` : ''}`);
       });
 
       document.getElementById('comprasTexto').value = linhas.join('\n');
@@ -1086,8 +1083,18 @@
     }
 
     // =========================================================================
-    // COMPARTILHAR RECEITA COMO PDF COMPLETO (A4 MULTIPÁGINA)
+    // COMPARTILHAR RECEITA COMO PDF COMPLETO (COM FOTO VIA BASE64 SEM CORS)
     // =========================================================================
+    async function obterFotoDataUrlParaPDF(url) {
+      if (!url) return '';
+      if (url.startsWith('data:image')) return url;
+      try {
+        const res = await apiGet('getFotoBase64', { url });
+        if (res && res.dataUrl) return res.dataUrl;
+      } catch (_) {}
+      return url;
+    }
+
     async function compartilharReceitaPDF() {
       if (!receitaAtual) return;
       showLoader(true, 'Gerando PDF da receita...');
@@ -1095,6 +1102,7 @@
       try {
         const fator = porcoesAtuais / (Number(receitaAtual.porcoesBase) || 1);
         const usarEtapas = temMultiEtapas(receitaAtual);
+        const fotoSrc = await obterFotoDataUrlParaPDF(receitaAtual.fotoUrl);
 
         const ingPartes = {};
         (receitaAtual.ingredientes || []).forEach(ing => {
@@ -1111,53 +1119,50 @@
         });
 
         const ingHtml = Object.keys(ingPartes).map(pt => `
-          <div style="margin-bottom:10px; page-break-inside:avoid;">
+          <div style="margin-bottom:8px;">
             ${usarEtapas ? `<div style="font-size:11px;font-weight:800;color:#C84B31;margin-bottom:4px;">▸ ${pt}</div>` : ''}
             ${ingPartes[pt].map(ing => {
-              const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-              const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
-              const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
-              const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
-              return `<div style="padding:4px 0;border-bottom:1px solid #F0EAE1;font-size:13px;display:flex;justify-content:space-between;gap:12px;">
+              const qtdFmt = formatarQtdIngrediente(ing, fator);
+              return `<div style="padding:4px 0;border-bottom:1px solid #F0EAE1;font-size:13px;display:flex;justify-content:space-between;gap:12px;page-break-inside:avoid;">
                 <span>• ${ing.nome}</span>
-                <strong style="color:#C84B31;white-space:nowrap;">${qStr}</strong>
+                <strong style="color:#C84B31;white-space:nowrap;">${qtdFmt.texto}</strong>
               </div>`;
             }).join('')}
           </div>
         `).join('');
 
         const passHtml = Object.keys(passPartes).map(pt => `
-          <div style="margin-bottom:10px; page-break-inside:avoid;">
+          <div style="margin-bottom:8px;">
             ${usarEtapas ? `<div style="font-size:11px;font-weight:800;color:#2D6A4F;margin-bottom:4px;">▸ ${pt}</div>` : ''}
             ${passPartes[pt].map(p => {
               const min = extrairMinutosPasso(p);
               const timerTxt = min > 0 ? ` <span style="color:#2D6A4F;font-weight:700;">[⏱ ${min} min]</span>` : '';
-              return `<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(45,106,79,0.14);font-size:13px;page-break-inside:avoid;">
-                <span style="min-width:22px;height:22px;border-radius:50%;background:#D9EDE0;color:#2D6A4F;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">${p.passo}</span>
-                <span>${p.instrucao}${timerTxt}</span>
+              return `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(45,106,79,0.14);font-size:13px;page-break-inside:avoid;break-inside:avoid;">
+                <span style="min-width:22px;height:22px;border-radius:50%;background:#D9EDE0;color:#2D6A4F;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${p.passo}</span>
+                <span style="line-height:1.45;">${p.instrucao}${timerTxt}</span>
               </div>`;
             }).join('')}
           </div>
         `).join('');
 
         const obsHtml = (receitaAtual.observacoes && receitaAtual.observacoes.trim())
-          ? `<div style="background:#FFFFFF;border:1px solid #E8E0D5;border-radius:12px;padding:12px 14px;margin-top:12px;page-break-inside:avoid;">
+          ? `<div style="background:#FFFFFF;border:1px solid #E8E0D5;border-radius:12px;padding:12px 14px;margin-top:12px;page-break-inside:avoid;break-inside:avoid;">
               <div style="font-size:11px;font-weight:800;color:#C84B31;text-transform:uppercase;margin-bottom:4px;">Observações do Chef</div>
               <div style="font-size:12.5px;color:#6E6560;">${receitaAtual.observacoes.trim()}</div>
             </div>`
           : '';
 
-        const fotoHtml = receitaAtual.fotoUrl
+        const fotoHtml = fotoSrc
           ? `<div style="border-radius:14px;overflow:hidden;border:1px solid #E8E0D5;margin:12px 0;">
-              <img src="${receitaAtual.fotoUrl}" crossorigin="anonymous" style="width:100%;max-height:260px;object-fit:cover;display:block;">
+              <img src="${fotoSrc}" style="width:100%;max-height:240px;object-fit:cover;display:block;">
             </div>`
           : '';
 
         const wrapper = document.createElement('div');
-        wrapper.style.cssText = 'width:700px;background:#FAF7F2;padding:24px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#221E1D;';
+        wrapper.style.cssText = 'width:680px;background:#FAF7F2;padding:20px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#221E1D;';
         wrapper.innerHTML = `
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <img src="./icon-192.png" crossorigin="anonymous" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1px solid #E8E0D5;" onerror="this.style.display='none'">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <img src="./icon-192.png" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1px solid #E8E0D5;" onerror="this.style.display='none'">
             <div>
               <div style="font-family:Nunito,sans-serif;font-size:20px;font-weight:800;line-height:1.1;">Caderno de Família</div>
               <div style="font-size:11px;font-weight:700;color:#C84B31;">Receitas de Reilly Lopes</div>
@@ -1168,7 +1173,7 @@
 
           <div style="font-size:10px;font-weight:800;color:#C84B31;text-transform:uppercase;letter-spacing:0.6px;">${receitaAtual.categoria || ''}</div>
           <div style="font-family:Nunito,sans-serif;font-size:26px;font-weight:800;line-height:1.15;margin:2px 0 6px;">${receitaAtual.nome}</div>
-          <div style="font-size:12px;color:#6E6560;margin-bottom:14px;">
+          <div style="font-size:12px;color:#6E6560;margin-bottom:12px;">
             ${receitaAtual.tempo ? `⏱ ${receitaAtual.tempo} &nbsp;•&nbsp; ` : ''}
             ${receitaAtual.rendimentoDesc ? `🍽 ${receitaAtual.rendimentoDesc} &nbsp;•&nbsp; ` : ''}
             👥 ${formatarPessoas(porcoesAtuais)}
@@ -1196,12 +1201,12 @@
 
         const blob = await html2pdf()
           .set({
-            margin: 8,
+            margin: 10,
             filename: fileName,
             image: { type: 'jpeg', quality: 0.92 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FAF7F2' },
+            html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#FAF7F2' },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            pagebreak: { mode: ['css', 'legacy'] }
           })
           .from(wrapper)
           .outputPdf('blob');
@@ -1330,7 +1335,7 @@
       const ptOpts = obterOpcoesEtapas(ing && ing.parte ? ing.parte : 'GERAL');
       const unOpts = (parametros.unidades || []).map(u => `<option value="${u}" ${ing && ing.unidade === u ? 'selected' : ''}>${u}</option>`).join('');
       const grOpts = (parametros.tipos || []).map(t => `<option value="${t}" ${ing && ing.grupo === t ? 'selected' : ''}>${t}</option>`).join('');
-      const qtdVal = (ing && ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined') ? ing.qtdBase : '';
+      const qtdVal = (ing && ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0) ? ing.qtdBase : '';
       row.innerHTML = `
         <input type="text" class="ing-nome" list="catalogoDatalist" placeholder="Ingrediente" value="${ing && ing.nome ? ing.nome : ''}" onchange="autoPreencherIng(this)">
         <input type="number" step="0.01" class="ing-qtd" placeholder="Qtd" value="${qtdVal}">
@@ -1459,11 +1464,12 @@
       const ativo = document.getElementById('cadMultiEtapas').checked;
 
       const ingredientes = Array.from(document.querySelectorAll('.ing-row')).map(row => {
+        const un = row.querySelector('.ing-un').value;
         const qtdRaw = row.querySelector('.ing-qtd').value.trim();
         return {
           nome: row.querySelector('.ing-nome').value.trim(),
-          qtdBase: qtdRaw === '' ? '' : parseFloat(qtdRaw),
-          unidade: row.querySelector('.ing-un').value,
+          qtdBase: (isUnidadeAGosto(un) || qtdRaw === '' || parseFloat(qtdRaw) === 0) ? '' : parseFloat(qtdRaw),
+          unidade: un,
           parte: ativo ? row.querySelector('.ing-parte').value : 'GERAL',
           grupo: row.querySelector('.ing-grupo').value
         };
