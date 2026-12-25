@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -413,7 +414,7 @@
       <div class="detail-nav">
         <button class="btn-secondary" onclick="irPara('home')">← Receitas</button>
         <div class="detail-nav-right">
-          <button class="btn-share" onclick="compartilharReceitaJPG()">📤 Compartilhar</button>
+          <button class="btn-share" onclick="compartilharReceitaPDF()">📤 Compartilhar</button>
           <button class="btn-secondary" onclick="editarReceitaAtual()">✏️ Editar</button>
           <button class="btn-danger" onclick="apagarReceitaAtual()">🗑️</button>
         </div>
@@ -1085,63 +1086,16 @@
     }
 
     // =========================================================================
-    // COMPARTILHAR RECEITA COMO IMAGEM .JPG (PRONTO PARA WHATSAPP)
+    // COMPARTILHAR RECEITA COMO PDF COMPLETO (A4 MULTIPÁGINA)
     // =========================================================================
-    function carregarImagemCanvas(url) {
-      return new Promise(resolve => {
-        if (!url) return resolve(null);
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = url;
-      });
-    }
-
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function quebrarLinhas(ctx, texto, maxWidth) {
-      const palavras = String(texto || '').split(/\s+/);
-      const linhas = [];
-      let linha = '';
-      palavras.forEach(p => {
-        const teste = linha ? `${linha} ${p}` : p;
-        if (ctx.measureText(teste).width > maxWidth && linha) {
-          linhas.push(linha);
-          linha = p;
-        } else {
-          linha = teste;
-        }
-      });
-      if (linha) linhas.push(linha);
-      return linhas.length ? linhas : [''];
-    }
-
-    async function compartilharReceitaJPG() {
+    async function compartilharReceitaPDF() {
       if (!receitaAtual) return;
-      showLoader(true, 'Gerando imagem da receita...');
+      showLoader(true, 'Gerando PDF da receita...');
 
       try {
-        const [logoImg, fotoImg] = await Promise.all([
-          carregarImagemCanvas('./icon-192.png'),
-          carregarImagemCanvas(receitaAtual.fotoUrl)
-        ]);
-
-        const W = 1080;
-        const PAD = 54;
-        const INNER = W - PAD * 2;
         const fator = porcoesAtuais / (Number(receitaAtual.porcoesBase) || 1);
         const usarEtapas = temMultiEtapas(receitaAtual);
 
-        // Prepara blocos de ingredientes e passos
         const ingPartes = {};
         (receitaAtual.ingredientes || []).forEach(ing => {
           const pt = usarEtapas ? (ing.parte || 'GERAL').toUpperCase() : 'GERAL';
@@ -1156,265 +1110,103 @@
           passPartes[pt].push(p);
         });
 
-        // Medição de altura total em canvas temporário
-        const tmp = document.createElement('canvas');
-        const m = tmp.getContext('2d');
+        const ingHtml = Object.keys(ingPartes).map(pt => `
+          <div style="margin-bottom:10px; page-break-inside:avoid;">
+            ${usarEtapas ? `<div style="font-size:11px;font-weight:800;color:#C84B31;margin-bottom:4px;">▸ ${pt}</div>` : ''}
+            ${ingPartes[pt].map(ing => {
+              const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
+              const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
+              const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
+              const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
+              return `<div style="padding:4px 0;border-bottom:1px solid #F0EAE1;font-size:13px;display:flex;justify-content:space-between;gap:12px;">
+                <span>• ${ing.nome}</span>
+                <strong style="color:#C84B31;white-space:nowrap;">${qStr}</strong>
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('');
 
-        let H = PAD + 110; // Cabeçalho do app
-        if (fotoImg) H += 520 + 34;
-        m.font = '800 50px Nunito, sans-serif';
-        H += quebrarLinhas(m, receitaAtual.nome, INNER).length * 58 + 70; // Título + meta
+        const passHtml = Object.keys(passPartes).map(pt => `
+          <div style="margin-bottom:10px; page-break-inside:avoid;">
+            ${usarEtapas ? `<div style="font-size:11px;font-weight:800;color:#2D6A4F;margin-bottom:4px;">▸ ${pt}</div>` : ''}
+            ${passPartes[pt].map(p => {
+              const min = extrairMinutosPasso(p);
+              const timerTxt = min > 0 ? ` <span style="color:#2D6A4F;font-weight:700;">[⏱ ${min} min]</span>` : '';
+              return `<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(45,106,79,0.14);font-size:13px;page-break-inside:avoid;">
+                <span style="min-width:22px;height:22px;border-radius:50%;background:#D9EDE0;color:#2D6A4F;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">${p.passo}</span>
+                <span>${p.instrucao}${timerTxt}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('');
 
-        // Altura Ingredients
-        let ingH = 88;
-        Object.keys(ingPartes).forEach(pt => {
-          if (usarEtapas) ingH += 44;
-          ingPartes[pt].forEach(ing => {
-            const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
-            const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
-            const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
-            m.font = '500 28px -apple-system, sans-serif';
-            const linhas = quebrarLinhas(m, `${ing.nome} — ${qStr}`, INNER - 90);
-            ingH += linhas.length * 38 + 10;
-          });
-          ingH += 14;
-        });
-        H += ingH + 34;
+        const obsHtml = (receitaAtual.observacoes && receitaAtual.observacoes.trim())
+          ? `<div style="background:#FFFFFF;border:1px solid #E8E0D5;border-radius:12px;padding:12px 14px;margin-top:12px;page-break-inside:avoid;">
+              <div style="font-size:11px;font-weight:800;color:#C84B31;text-transform:uppercase;margin-bottom:4px;">Observações do Chef</div>
+              <div style="font-size:12.5px;color:#6E6560;">${receitaAtual.observacoes.trim()}</div>
+            </div>`
+          : '';
 
-        // Altura Modo de Preparo
-        let passH = 88;
-        Object.keys(passPartes).forEach(pt => {
-          if (usarEtapas) passH += 44;
-          passPartes[pt].forEach(p => {
-            const min = extrairMinutosPasso(p);
-            const txt = min > 0 ? `${p.instrucao}  [⏱ ${min} min]` : p.instrucao;
-            m.font = '500 28px -apple-system, sans-serif';
-            const linhas = quebrarLinhas(m, txt, INNER - 120);
-            passH += Math.max(48, linhas.length * 38 + 20);
-          });
-          passH += 14;
-        });
-        H += passH + 34;
+        const fotoHtml = receitaAtual.fotoUrl
+          ? `<div style="border-radius:14px;overflow:hidden;border:1px solid #E8E0D5;margin:12px 0;">
+              <img src="${receitaAtual.fotoUrl}" crossorigin="anonymous" style="width:100%;max-height:260px;object-fit:cover;display:block;">
+            </div>`
+          : '';
 
-        // Observações
-        let obsLinhas = [];
-        let obsH = 0;
-        if (receitaAtual.observacoes && receitaAtual.observacoes.trim()) {
-          m.font = '500 26px -apple-system, sans-serif';
-          obsLinhas = quebrarLinhas(m, receitaAtual.observacoes.trim(), INNER - 72);
-          obsH = 86 + obsLinhas.length * 36 + 24;
-          H += obsH + 34;
-        }
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'width:700px;background:#FAF7F2;padding:24px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#221E1D;';
+        wrapper.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <img src="./icon-192.png" crossorigin="anonymous" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1px solid #E8E0D5;" onerror="this.style.display='none'">
+            <div>
+              <div style="font-family:Nunito,sans-serif;font-size:20px;font-weight:800;line-height:1.1;">Caderno de Família</div>
+              <div style="font-size:11px;font-weight:700;color:#C84B31;">Receitas de Reilly Lopes</div>
+            </div>
+          </div>
 
-        H += 70 + PAD; // Rodapé
+          ${fotoHtml}
 
-        // Render final
-        const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
+          <div style="font-size:10px;font-weight:800;color:#C84B31;text-transform:uppercase;letter-spacing:0.6px;">${receitaAtual.categoria || ''}</div>
+          <div style="font-family:Nunito,sans-serif;font-size:26px;font-weight:800;line-height:1.15;margin:2px 0 6px;">${receitaAtual.nome}</div>
+          <div style="font-size:12px;color:#6E6560;margin-bottom:14px;">
+            ${receitaAtual.tempo ? `⏱ ${receitaAtual.tempo} &nbsp;•&nbsp; ` : ''}
+            ${receitaAtual.rendimentoDesc ? `🍽 ${receitaAtual.rendimentoDesc} &nbsp;•&nbsp; ` : ''}
+            👥 ${formatarPessoas(porcoesAtuais)}
+          </div>
 
-        // Fundo geral
-        ctx.fillStyle = '#FAF7F2';
-        ctx.fillRect(0, 0, W, H);
+          <div style="background:#FFFFFF;border:1px solid #E8E0D5;border-radius:12px;padding:14px;margin-bottom:12px;">
+            <div style="font-size:11px;font-weight:800;color:#C84B31;text-transform:uppercase;margin-bottom:8px;">Mise en Place</div>
+            ${ingHtml}
+          </div>
 
-        let y = PAD;
+          <div style="background:#F0F7F2;border:1px solid #C6E2CF;border-radius:12px;padding:14px;">
+            <div style="font-size:11px;font-weight:800;color:#2D6A4F;text-transform:uppercase;margin-bottom:8px;">Modo de Preparo</div>
+            ${passHtml}
+          </div>
 
-        // Cabeçalho com ícone do app
-        const logoSize = 86;
-        ctx.save();
-        drawRoundRect(ctx, PAD, y, logoSize, logoSize, 22);
-        ctx.clip();
-        if (logoImg) {
-          ctx.drawImage(logoImg, PAD, y, logoSize, logoSize);
-        } else {
-          ctx.fillStyle = '#FBECE8';
-          ctx.fillRect(PAD, y, logoSize, logoSize);
-          ctx.font = '42px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('👨‍🍳', PAD + logoSize / 2, y + logoSize / 2 + 2);
-        }
-        ctx.restore();
-        drawRoundRect(ctx, PAD, y, logoSize, logoSize, 22);
-        ctx.strokeStyle = '#E8E0D5';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+          ${obsHtml}
 
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = '#221E1D';
-        ctx.font = '800 38px Nunito, -apple-system, sans-serif';
-        ctx.fillText('Caderno de Família', PAD + logoSize + 22, y + 10);
-        ctx.fillStyle = '#C84B31';
-        ctx.font = '700 22px -apple-system, sans-serif';
-        ctx.fillText('Receitas de Reilly Lopes', PAD + logoSize + 22, y + 54);
-        y += 116;
+          <div style="text-align:center;font-size:10px;color:#9C9289;margin-top:16px;">
+            Caderno de Família • Receitas de Reilly Lopes
+          </div>
+        `;
 
-        // Foto da receita
-        if (fotoImg) {
-          const fw = INNER;
-          const fh = 520;
-          ctx.save();
-          drawRoundRect(ctx, PAD, y, fw, fh, 28);
-          ctx.clip();
-          const scale = Math.max(fw / fotoImg.width, fh / fotoImg.height);
-          const dw = fotoImg.width * scale;
-          const dh = fotoImg.height * scale;
-          ctx.drawImage(fotoImg, PAD + (fw - dw) / 2, y + (fh - dh) / 2, dw, dh);
-          ctx.restore();
-          drawRoundRect(ctx, PAD, y, fw, fh, 28);
-          ctx.strokeStyle = '#E8E0D5';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          y += fh + 32;
-        }
-
-        // Categoria + Título + Meta
-        ctx.fillStyle = '#C84B31';
-        ctx.font = '800 20px -apple-system, sans-serif';
-        ctx.fillText(String(receitaAtual.categoria || '').toUpperCase(), PAD, y);
-        y += 30;
-
-        ctx.fillStyle = '#221E1D';
-        ctx.font = '800 50px Nunito, -apple-system, sans-serif';
-        quebrarLinhas(ctx, receitaAtual.nome, INNER).forEach(line => {
-          ctx.fillText(line, PAD, y);
-          y += 58;
-        });
-
-        ctx.fillStyle = '#6E6560';
-        ctx.font = '600 24px -apple-system, sans-serif';
-        const meta = [];
-        if (receitaAtual.tempo) meta.push(`⏱ ${receitaAtual.tempo}`);
-        if (receitaAtual.rendimentoDesc) meta.push(`🍽 ${receitaAtual.rendimentoDesc}`);
-        meta.push(`👥 ${formatarPessoas(porcoesAtuais)}`);
-        ctx.fillText(meta.join('   •   '), PAD, y + 4);
-        y += 58;
-
-        // Card INGREDIENTES (Branco quente)
-        drawRoundRect(ctx, PAD, y, INNER, ingH, 26);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.strokeStyle = '#E8E0D5';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        let iy = y + 32;
-        ctx.fillStyle = '#C84B31';
-        ctx.font = '800 24px -apple-system, sans-serif';
-        ctx.fillText('MISE EN PLACE', PAD + 34, iy);
-        iy += 48;
-
-        Object.keys(ingPartes).forEach(pt => {
-          if (usarEtapas) {
-            ctx.fillStyle = '#C84B31';
-            ctx.font = '800 20px -apple-system, sans-serif';
-            ctx.fillText(`▸ ${pt}`, PAD + 34, iy);
-            iy += 38;
-          }
-          ingPartes[pt].forEach(ing => {
-            const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
-            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
-            const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
-            const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
-            ctx.fillStyle = '#221E1D';
-            ctx.font = '500 28px -apple-system, sans-serif';
-            quebrarLinhas(ctx, `•  ${ing.nome} — ${qStr}`, INNER - 90).forEach(l => {
-              ctx.fillText(l, PAD + 34, iy);
-              iy += 38;
-            });
-            iy += 10;
-          });
-          iy += 10;
-        });
-        y += ingH + 34;
-
-        // Card MODO DE PREPARO (Verde clarinho)
-        drawRoundRect(ctx, PAD, y, INNER, passH, 26);
-        ctx.fillStyle = '#F0F7F2';
-        ctx.fill();
-        ctx.strokeStyle = '#C6E2CF';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        let py = y + 32;
-        ctx.fillStyle = '#2D6A4F';
-        ctx.font = '800 24px -apple-system, sans-serif';
-        ctx.fillText('MODO DE PREPARO', PAD + 34, py);
-        py += 48;
-
-        Object.keys(passPartes).forEach(pt => {
-          if (usarEtapas) {
-            ctx.fillStyle = '#2D6A4F';
-            ctx.font = '800 20px -apple-system, sans-serif';
-            ctx.fillText(`▸ ${pt}`, PAD + 34, py);
-            py += 38;
-          }
-          passPartes[pt].forEach(p => {
-            ctx.fillStyle = '#D9EDE0';
-            ctx.beginPath();
-            ctx.arc(PAD + 54, py + 18, 20, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#2D6A4F';
-            ctx.font = '800 22px -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(String(p.passo), PAD + 54, py + 7);
-            ctx.textAlign = 'left';
-
-            const min = extrairMinutosPasso(p);
-            const txt = min > 0 ? `${p.instrucao}  [⏱ ${min} min]` : p.instrucao;
-            ctx.fillStyle = '#221E1D';
-            ctx.font = '500 28px -apple-system, sans-serif';
-            const ls = quebrarLinhas(ctx, txt, INNER - 120);
-            ls.forEach(l => {
-              ctx.fillText(l, PAD + 92, py);
-              py += 38;
-            });
-            py += 20;
-          });
-          py += 10;
-        });
-        y += passH + 34;
-
-        // Observações do Chef
-        if (obsLinhas.length > 0) {
-          drawRoundRect(ctx, PAD, y, INNER, obsH, 26);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-          ctx.strokeStyle = '#E8E0D5';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          let oy = y + 32;
-          ctx.fillStyle = '#C84B31';
-          ctx.font = '800 24px -apple-system, sans-serif';
-          ctx.fillText('OBSERVAÇÕES DO CHEF', PAD + 34, oy);
-          oy += 46;
-          ctx.fillStyle = '#6E6560';
-          ctx.font = '500 26px -apple-system, sans-serif';
-          obsLinhas.forEach(l => {
-            ctx.fillText(l, PAD + 34, oy);
-            oy += 36;
-          });
-          y += obsH + 34;
-        }
-
-        // Rodapé
-        ctx.fillStyle = '#9C9289';
-        ctx.font = '600 20px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Caderno de Família • Receitas de Reilly Lopes', W / 2, y + 18);
-
-        // Exporta JPG
         const slug = normalizarTexto(receitaAtual.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'receita';
-        const fileName = `${slug}.jpg`;
+        const fileName = `${slug}.pdf`;
 
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-        if (!blob) throw new Error('Não foi possível gerar a imagem.');
+        const blob = await html2pdf()
+          .set({
+            margin: 8,
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.92 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FAF7F2' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+          })
+          .from(wrapper)
+          .outputPdf('blob');
 
-        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        const file = new File([blob], fileName, { type: 'application/pdf' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
@@ -1433,7 +1225,7 @@
         }
       } catch (err) {
         if (err && err.name !== 'AbortError') {
-          alert('Erro ao compartilhar imagem: ' + err.message);
+          alert('Erro ao gerar PDF: ' + err.message);
         }
       } finally {
         showLoader(false);
