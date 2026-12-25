@@ -24,6 +24,19 @@
       --border: #E8E0D5;
       --accent: #C84B31;
       --accent-soft: #FBECE8;
+
+      /* Paleta Modo de Preparo (Verde clarinho) */
+      --prep-bg: #F0F7F2;
+      --prep-border: #C6E2CF;
+      --prep-text: #2D6A4F;
+      --prep-timer-bg: #E4F1E8;
+      --prep-timer-border: #B9DBC4;
+
+      /* Paleta Lista de Compras (Azul clarinho) */
+      --shop-bg: #EFF5FB;
+      --shop-border: #C5D9EE;
+      --shop-text: #255785;
+
       --gold: #C88A2E;
       --gold-soft: #FDF4E3;
       --ok: #2D6A4F;
@@ -80,12 +93,20 @@
     }
     .btn-secondary {
       background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); padding: 8px 12px;
-      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); padding: 8px 11px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-share {
+      background: #E7F3EC; color: #1E6B43;
+      border: 1px solid #B7DEC7; padding: 8px 11px;
+      border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
     }
     .btn-danger {
       background: #FEE2E2; color: var(--danger); border: 1px solid #FECACA;
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
     }
 
     .search-box {
@@ -147,8 +168,9 @@
 
     .detail-nav {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 10px;
+      gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
     }
+    .detail-nav-right { display: flex; gap: 6px; align-items: center; }
     .hero-detail {
       position: relative; border-radius: 20px; overflow: hidden;
       margin-top: 6px; border: 1px solid var(--border);
@@ -172,6 +194,22 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 16px; margin-top: 14px;
     }
+    .card-prep {
+      background: var(--prep-bg);
+      border-color: var(--prep-border);
+    }
+    .card-prep h3 { color: var(--prep-text) !important; }
+    .card-shop {
+      background: var(--shop-bg);
+      border-color: var(--shop-border);
+    }
+    .card-shop h3 { color: var(--shop-text) !important; }
+    .card-shop .btn-secondary {
+      color: var(--shop-text);
+      border-color: var(--shop-border);
+      background: #FFFFFF;
+    }
+
     .card-header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; margin-bottom: 12px;
@@ -201,11 +239,19 @@
       border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-top: 10px; background: #FDFBF8;
     }
+    .parte-box-prep {
+      border-color: var(--prep-border);
+      background: rgba(255, 255, 255, 0.55);
+    }
     .parte-badge {
       display: inline-block; font-size: 11px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.6px;
       background: var(--accent-soft); color: var(--accent);
       padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .parte-badge-prep {
+      background: #D9EDE0;
+      color: var(--prep-text);
     }
     .grupo-title {
       font-size: 11px; font-weight: 800; color: var(--muted);
@@ -228,35 +274,37 @@
     .ing-qty { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; text-align: right; }
     .ing-grams { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 
-    .passo-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F3EEE7; }
+    .passo-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(45, 106, 79, 0.14); }
     .passo-item:last-child { border-bottom: none; }
     .passo-num {
       width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-      background: var(--accent-soft); color: var(--accent);
+      background: #D9EDE0; color: var(--prep-text);
       font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
     }
     .passo-body { flex: 1; min-width: 0; }
     .passo-txt { font-size: 14px; color: var(--text); }
 
+    /* Timer dentro do Modo de Preparo segue o verde clarinho */
     .step-timer-card {
       margin-top: 8px; padding: 10px 12px; border-radius: 12px;
-      background: var(--gold-soft); border: 1px solid rgba(200, 138, 46, 0.35);
+      background: var(--prep-timer-bg);
+      border: 1px solid var(--prep-timer-border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .step-timer-card.done-alert { background: #ECFDF5; border-color: var(--ok); }
+    .step-timer-card.done-alert { background: #CDEBD6; border-color: var(--ok); }
     .step-timer-left { display: flex; align-items: center; gap: 8px; }
     .step-timer-display {
       font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
-      color: var(--text); min-width: 58px;
+      color: var(--prep-text); min-width: 58px;
     }
     .step-timer-actions { display: flex; gap: 6px; }
     .btn-mini {
       border: none; border-radius: 8px; padding: 6px 10px;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-mini-start { background: var(--accent); color: #fff; }
+    .btn-mini-start { background: var(--prep-text); color: #fff; }
     .btn-mini-pause { background: var(--gold); color: #fff; }
-    .btn-mini-reset { background: #fff; color: var(--muted); border: 1px solid var(--border); }
+    .btn-mini-reset { background: #fff; color: var(--muted); border: 1px solid var(--prep-border); }
 
     .timer-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .timer-display { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; margin-right: auto; }
@@ -264,8 +312,8 @@
     .timer-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
 
     .compras-preview {
-      width: 100%; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); padding: 12px; font-size: 13px; color: var(--text);
+      width: 100%; border-radius: 12px; border: 1px solid var(--shop-border);
+      background: #FFFFFF; padding: 12px; font-size: 13px; color: var(--text);
       resize: vertical; min-height: 120px; font-family: inherit;
     }
 
@@ -288,8 +336,7 @@
       transition: opacity 0.15s ease, box-shadow 0.15s ease;
     }
     .passo-row.dragging {
-      opacity: 0.65;
-      border-color: var(--accent);
+      opacity: 0.65; border-color: var(--accent);
       box-shadow: 0 8px 20px rgba(200, 75, 49, 0.18);
     }
     .passo-row-top { display: flex; gap: 6px; align-items: center; }
@@ -321,7 +368,7 @@
 
     .hidden { display: none !important; }
     .loader {
-      position: fixed; inset: 0; background: rgba(250, 247, 242, 0.85);
+      position: fixed; inset: 0; background: rgba(250, 247, 242, 0.88);
       display: flex; align-items: center; justify-content: center;
       font-weight: 700; color: var(--accent); z-index: 999; font-size: 15px;
     }
@@ -365,9 +412,10 @@
     <div id="detailView" class="hidden">
       <div class="detail-nav">
         <button class="btn-secondary" onclick="irPara('home')">← Receitas</button>
-        <div style="display:flex; gap:6px;">
+        <div class="detail-nav-right">
+          <button class="btn-share" onclick="compartilharReceitaJPG()">📤 Compartilhar</button>
           <button class="btn-secondary" onclick="editarReceitaAtual()">✏️ Editar</button>
-          <button class="btn-danger" onclick="apagarReceitaAtual()">🗑️ Apagar</button>
+          <button class="btn-danger" onclick="apagarReceitaAtual()">🗑️</button>
         </div>
       </div>
 
@@ -406,7 +454,7 @@
         <div id="ingredientesContainer"></div>
       </div>
 
-      <div class="card">
+      <div class="card card-prep">
         <div class="card-header"><h3>Modo de Preparo</h3></div>
         <div id="passosContainer"></div>
       </div>
@@ -430,7 +478,7 @@
         <div class="timer-note">Aviso sonoro automático com a tela ativa. Para descansos longos com tela bloqueada, use o timer nativo do iPhone.</div>
       </div>
 
-      <div class="card">
+      <div class="card card-shop">
         <div class="card-header">
           <h3>Lista de Compras</h3>
           <button type="button" class="btn-secondary" id="btnCopiarLista" onclick="copiarListaCompras()">📋 Copiar lista</button>
@@ -497,7 +545,7 @@
         <div id="cadPassosList"></div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="addPassoRow('', 'GERAL', '')">+ Passo de preparo</button>
-          <button type="button" class="btn-secondary" style="background:var(--gold-soft); border-color:rgba(200,138,46,0.4);" onclick="addPassoRow('Esperar 15 minutos', 'GERAL', 15)">+ Timer / Espera</button>
+          <button type="button" class="btn-secondary" style="background:var(--prep-timer-bg); border-color:var(--prep-timer-border); color:var(--prep-text);" onclick="addPassoRow('Esperar 15 minutos', 'GERAL', 15)">+ Timer / Espera</button>
         </div>
 
         <label>Observações</label>
@@ -963,8 +1011,8 @@
       });
 
       document.getElementById('passosContainer').innerHTML = Object.keys(partes).map(nomeParte => `
-        <div class="${usarEtapas ? 'parte-box' : ''}">
-          ${usarEtapas ? `<div class="parte-badge">${nomeParte}</div>` : ''}
+        <div class="${usarEtapas ? 'parte-box parte-box-prep' : ''}">
+          ${usarEtapas ? `<div class="parte-badge parte-badge-prep">${nomeParte}</div>` : ''}
           ${partes[nomeParte].map(p => {
             const min = extrairMinutosPasso(p);
             const timerHtml = min > 0 ? `
@@ -1034,6 +1082,362 @@
       const prev = btn.innerText;
       btn.innerText = '✓ Copiado';
       setTimeout(() => { btn.innerText = prev; }, 1600);
+    }
+
+    // =========================================================================
+    // COMPARTILHAR RECEITA COMO IMAGEM .JPG (PRONTO PARA WHATSAPP)
+    // =========================================================================
+    function carregarImagemCanvas(url) {
+      return new Promise(resolve => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function quebrarLinhas(ctx, texto, maxWidth) {
+      const palavras = String(texto || '').split(/\s+/);
+      const linhas = [];
+      let linha = '';
+      palavras.forEach(p => {
+        const teste = linha ? `${linha} ${p}` : p;
+        if (ctx.measureText(teste).width > maxWidth && linha) {
+          linhas.push(linha);
+          linha = p;
+        } else {
+          linha = teste;
+        }
+      });
+      if (linha) linhas.push(linha);
+      return linhas.length ? linhas : [''];
+    }
+
+    async function compartilharReceitaJPG() {
+      if (!receitaAtual) return;
+      showLoader(true, 'Gerando imagem da receita...');
+
+      try {
+        const [logoImg, fotoImg] = await Promise.all([
+          carregarImagemCanvas('./icon-192.png'),
+          carregarImagemCanvas(receitaAtual.fotoUrl)
+        ]);
+
+        const W = 1080;
+        const PAD = 54;
+        const INNER = W - PAD * 2;
+        const fator = porcoesAtuais / (Number(receitaAtual.porcoesBase) || 1);
+        const usarEtapas = temMultiEtapas(receitaAtual);
+
+        // Prepara blocos de ingredientes e passos
+        const ingPartes = {};
+        (receitaAtual.ingredientes || []).forEach(ing => {
+          const pt = usarEtapas ? (ing.parte || 'GERAL').toUpperCase() : 'GERAL';
+          if (!ingPartes[pt]) ingPartes[pt] = [];
+          ingPartes[pt].push(ing);
+        });
+
+        const passPartes = {};
+        (receitaAtual.passos || []).forEach(p => {
+          const pt = usarEtapas ? (p.parte || 'GERAL').toUpperCase() : 'GERAL';
+          if (!passPartes[pt]) passPartes[pt] = [];
+          passPartes[pt].push(p);
+        });
+
+        // Medição de altura total em canvas temporário
+        const tmp = document.createElement('canvas');
+        const m = tmp.getContext('2d');
+
+        let H = PAD + 110; // Cabeçalho do app
+        if (fotoImg) H += 520 + 34;
+        m.font = '800 50px Nunito, sans-serif';
+        H += quebrarLinhas(m, receitaAtual.nome, INNER).length * 58 + 70; // Título + meta
+
+        // Altura Ingredients
+        let ingH = 88;
+        Object.keys(ingPartes).forEach(pt => {
+          if (usarEtapas) ingH += 44;
+          ingPartes[pt].forEach(ing => {
+            const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
+            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
+            const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
+            const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
+            m.font = '500 28px -apple-system, sans-serif';
+            const linhas = quebrarLinhas(m, `${ing.nome} — ${qStr}`, INNER - 90);
+            ingH += linhas.length * 38 + 10;
+          });
+          ingH += 14;
+        });
+        H += ingH + 34;
+
+        // Altura Modo de Preparo
+        let passH = 88;
+        Object.keys(passPartes).forEach(pt => {
+          if (usarEtapas) passH += 44;
+          passPartes[pt].forEach(p => {
+            const min = extrairMinutosPasso(p);
+            const txt = min > 0 ? `${p.instrucao}  [⏱ ${min} min]` : p.instrucao;
+            m.font = '500 28px -apple-system, sans-serif';
+            const linhas = quebrarLinhas(m, txt, INNER - 120);
+            passH += Math.max(48, linhas.length * 38 + 20);
+          });
+          passH += 14;
+        });
+        H += passH + 34;
+
+        // Observações
+        let obsLinhas = [];
+        let obsH = 0;
+        if (receitaAtual.observacoes && receitaAtual.observacoes.trim()) {
+          m.font = '500 26px -apple-system, sans-serif';
+          obsLinhas = quebrarLinhas(m, receitaAtual.observacoes.trim(), INNER - 72);
+          obsH = 86 + obsLinhas.length * 36 + 24;
+          H += obsH + 34;
+        }
+
+        H += 70 + PAD; // Rodapé
+
+        // Render final
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Fundo geral
+        ctx.fillStyle = '#FAF7F2';
+        ctx.fillRect(0, 0, W, H);
+
+        let y = PAD;
+
+        // Cabeçalho com ícone do app
+        const logoSize = 86;
+        ctx.save();
+        drawRoundRect(ctx, PAD, y, logoSize, logoSize, 22);
+        ctx.clip();
+        if (logoImg) {
+          ctx.drawImage(logoImg, PAD, y, logoSize, logoSize);
+        } else {
+          ctx.fillStyle = '#FBECE8';
+          ctx.fillRect(PAD, y, logoSize, logoSize);
+          ctx.font = '42px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👨‍🍳', PAD + logoSize / 2, y + logoSize / 2 + 2);
+        }
+        ctx.restore();
+        drawRoundRect(ctx, PAD, y, logoSize, logoSize, 22);
+        ctx.strokeStyle = '#E8E0D5';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#221E1D';
+        ctx.font = '800 38px Nunito, -apple-system, sans-serif';
+        ctx.fillText('Caderno de Família', PAD + logoSize + 22, y + 10);
+        ctx.fillStyle = '#C84B31';
+        ctx.font = '700 22px -apple-system, sans-serif';
+        ctx.fillText('Receitas de Reilly Lopes', PAD + logoSize + 22, y + 54);
+        y += 116;
+
+        // Foto da receita
+        if (fotoImg) {
+          const fw = INNER;
+          const fh = 520;
+          ctx.save();
+          drawRoundRect(ctx, PAD, y, fw, fh, 28);
+          ctx.clip();
+          const scale = Math.max(fw / fotoImg.width, fh / fotoImg.height);
+          const dw = fotoImg.width * scale;
+          const dh = fotoImg.height * scale;
+          ctx.drawImage(fotoImg, PAD + (fw - dw) / 2, y + (fh - dh) / 2, dw, dh);
+          ctx.restore();
+          drawRoundRect(ctx, PAD, y, fw, fh, 28);
+          ctx.strokeStyle = '#E8E0D5';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          y += fh + 32;
+        }
+
+        // Categoria + Título + Meta
+        ctx.fillStyle = '#C84B31';
+        ctx.font = '800 20px -apple-system, sans-serif';
+        ctx.fillText(String(receitaAtual.categoria || '').toUpperCase(), PAD, y);
+        y += 30;
+
+        ctx.fillStyle = '#221E1D';
+        ctx.font = '800 50px Nunito, -apple-system, sans-serif';
+        quebrarLinhas(ctx, receitaAtual.nome, INNER).forEach(line => {
+          ctx.fillText(line, PAD, y);
+          y += 58;
+        });
+
+        ctx.fillStyle = '#6E6560';
+        ctx.font = '600 24px -apple-system, sans-serif';
+        const meta = [];
+        if (receitaAtual.tempo) meta.push(`⏱ ${receitaAtual.tempo}`);
+        if (receitaAtual.rendimentoDesc) meta.push(`🍽 ${receitaAtual.rendimentoDesc}`);
+        meta.push(`👥 ${formatarPessoas(porcoesAtuais)}`);
+        ctx.fillText(meta.join('   •   '), PAD, y + 4);
+        y += 58;
+
+        // Card INGREDIENTES (Branco quente)
+        drawRoundRect(ctx, PAD, y, INNER, ingH, 26);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#E8E0D5';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        let iy = y + 32;
+        ctx.fillStyle = '#C84B31';
+        ctx.font = '800 24px -apple-system, sans-serif';
+        ctx.fillText('MISE EN PLACE', PAD + 34, iy);
+        iy += 48;
+
+        Object.keys(ingPartes).forEach(pt => {
+          if (usarEtapas) {
+            ctx.fillStyle = '#C84B31';
+            ctx.font = '800 20px -apple-system, sans-serif';
+            ctx.fillText(`▸ ${pt}`, PAD + 34, iy);
+            iy += 38;
+          }
+          ingPartes[pt].forEach(ing => {
+            const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined';
+            const qtdCalc = temQtd ? Number(ing.qtdBase) * fator : null;
+            const g = temQtd ? calcularGramasAprox(ing.nome, qtdCalc, ing.unidade) : null;
+            const qStr = temQtd ? `${formatarNumero(qtdCalc)} ${ing.unidade}${g ? ` (~${g} g)` : ''}` : ing.unidade;
+            ctx.fillStyle = '#221E1D';
+            ctx.font = '500 28px -apple-system, sans-serif';
+            quebrarLinhas(ctx, `•  ${ing.nome} — ${qStr}`, INNER - 90).forEach(l => {
+              ctx.fillText(l, PAD + 34, iy);
+              iy += 38;
+            });
+            iy += 10;
+          });
+          iy += 10;
+        });
+        y += ingH + 34;
+
+        // Card MODO DE PREPARO (Verde clarinho)
+        drawRoundRect(ctx, PAD, y, INNER, passH, 26);
+        ctx.fillStyle = '#F0F7F2';
+        ctx.fill();
+        ctx.strokeStyle = '#C6E2CF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        let py = y + 32;
+        ctx.fillStyle = '#2D6A4F';
+        ctx.font = '800 24px -apple-system, sans-serif';
+        ctx.fillText('MODO DE PREPARO', PAD + 34, py);
+        py += 48;
+
+        Object.keys(passPartes).forEach(pt => {
+          if (usarEtapas) {
+            ctx.fillStyle = '#2D6A4F';
+            ctx.font = '800 20px -apple-system, sans-serif';
+            ctx.fillText(`▸ ${pt}`, PAD + 34, py);
+            py += 38;
+          }
+          passPartes[pt].forEach(p => {
+            ctx.fillStyle = '#D9EDE0';
+            ctx.beginPath();
+            ctx.arc(PAD + 54, py + 18, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#2D6A4F';
+            ctx.font = '800 22px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(p.passo), PAD + 54, py + 7);
+            ctx.textAlign = 'left';
+
+            const min = extrairMinutosPasso(p);
+            const txt = min > 0 ? `${p.instrucao}  [⏱ ${min} min]` : p.instrucao;
+            ctx.fillStyle = '#221E1D';
+            ctx.font = '500 28px -apple-system, sans-serif';
+            const ls = quebrarLinhas(ctx, txt, INNER - 120);
+            ls.forEach(l => {
+              ctx.fillText(l, PAD + 92, py);
+              py += 38;
+            });
+            py += 20;
+          });
+          py += 10;
+        });
+        y += passH + 34;
+
+        // Observações do Chef
+        if (obsLinhas.length > 0) {
+          drawRoundRect(ctx, PAD, y, INNER, obsH, 26);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = '#E8E0D5';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          let oy = y + 32;
+          ctx.fillStyle = '#C84B31';
+          ctx.font = '800 24px -apple-system, sans-serif';
+          ctx.fillText('OBSERVAÇÕES DO CHEF', PAD + 34, oy);
+          oy += 46;
+          ctx.fillStyle = '#6E6560';
+          ctx.font = '500 26px -apple-system, sans-serif';
+          obsLinhas.forEach(l => {
+            ctx.fillText(l, PAD + 34, oy);
+            oy += 36;
+          });
+          y += obsH + 34;
+        }
+
+        // Rodapé
+        ctx.fillStyle = '#9C9289';
+        ctx.font = '600 20px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Caderno de Família • Receitas de Reilly Lopes', W / 2, y + 18);
+
+        // Exporta JPG
+        const slug = normalizarTexto(receitaAtual.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'receita';
+        const fileName = `${slug}.jpg`;
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+        if (!blob) throw new Error('Não foi possível gerar a imagem.');
+
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: receitaAtual.nome,
+            text: `Receita: ${receitaAtual.nome} — Caderno de Família`
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          alert('Erro ao compartilhar imagem: ' + err.message);
+        }
+      } finally {
+        showLoader(false);
+      }
     }
 
     function updateTimerDisplay() {
