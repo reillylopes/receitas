@@ -1,601 +1,409 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Receitas">
-  <meta name="theme-color" content="#C84B31">
-  <title>Caderno de Família — Receitas de Reilly Lopes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <style>
-    :root {
-      --bg: #FAF7F2;
-      --surface: #FFFFFF;
-      --text: #221E1D;
-      --muted: #6E6560;
-      --border: #E8E0D5;
-      --accent: #C84B31;
-      --accent-soft: #FBECE8;
-
-      --prep-bg: #F0F7F2;
-      --prep-border: #C6E2CF;
-      --prep-text: #2D6A4F;
-      --prep-timer-bg: #E4F1E8;
-      --prep-timer-border: #B9DBC4;
-
-      --shop-bg: #EFF5FB;
-      --shop-border: #C5D9EE;
-      --shop-text: #255785;
-
-      --gold: #C88A2E;
-      --gold-soft: #FDF4E3;
-      --ok: #2D6A4F;
-      --danger: #B91C1C;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      padding: calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 40px) 16px;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.45;
-    }
-
-    .container { max-width: 560px; margin: 0 auto; }
-
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 0 14px 0; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
-    .app-logo-box {
-      position: relative; width: 46px; height: 46px; border-radius: 13px; overflow: hidden;
-      border: 1.5px solid var(--border); background: var(--accent-soft);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(34, 30, 29, 0.12);
-    }
-    .app-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .app-logo-fallback { font-size: 20px; line-height: 1; }
-    .brand-text { min-width: 0; }
-    .brand-title {
-      margin: 0; font-size: 22px; font-weight: 800;
-      font-family: 'Nunito', ui-rounded, "SF Pro Rounded", sans-serif;
-      letter-spacing: -0.3px; color: var(--text); line-height: 1.1;
-    }
-    .brand-sub {
-      margin: 2px 0 0; font-size: 12px; font-weight: 700;
-      color: var(--accent); letter-spacing: 0.3px;
-    }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .icon-btn {
-      width: 38px; height: 38px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 18px; display: flex;
-      align-items: center; justify-content: center; cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--accent); color: #fff; border: none;
-      padding: 0 14px; height: 38px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .btn-secondary {
-      background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); padding: 8px 11px;
-      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-share {
-      background: #E7F3EC; color: #1E6B43;
-      border: 1px solid #B7DEC7; padding: 8px 11px;
-      border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-danger {
-      background: #FEE2E2; color: var(--danger); border: 1px solid #FECACA;
-      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .search-box {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--surface);
-      font-size: 15px; color: var(--text); outline: none; margin-bottom: 10px;
-    }
-    .search-box:focus { border-color: var(--accent); }
-    .chips-row {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
-      margin-bottom: 12px; scrollbar-width: none;
-    }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .chip {
-      flex-shrink: 0; padding: 7px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    .showcase-grid { display: flex; flex-direction: column; gap: 14px; }
-    .showcase-card {
-      position: relative; border-radius: 20px; overflow: hidden;
-      border: 1px solid var(--border); background: #221E1D;
-      aspect-ratio: 16 / 10; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(34, 30, 29, 0.08);
-    }
-    .showcase-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .showcase-placeholder {
-      width: 100%; height: 100%; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; gap: 6px;
-      background: linear-gradient(135deg, #3A2E2B 0%, #221E1D 100%);
-    }
-    .showcase-cat-pill {
-      position: absolute; top: 12px; left: 12px;
-      background: rgba(20, 15, 13, 0.72); color: #fff;
-      font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
-      padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(6px);
-    }
-    .showcase-time-pill {
-      position: absolute; top: 12px; right: 12px;
-      background: rgba(255, 255, 255, 0.92); color: var(--text);
-      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-    }
-    .showcase-banner {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      padding: 32px 16px 14px 16px;
-      background: linear-gradient(to top, rgba(20, 15, 13, 0.92) 0%, rgba(20, 15, 13, 0.58) 60%, rgba(20, 15, 13, 0) 100%);
-      color: #fff;
-    }
-    .showcase-title {
-      margin: 0; font-size: 21px; font-weight: 800; line-height: 1.15;
-      font-family: 'Nunito', ui-rounded, "SF Pro Rounded", sans-serif;
-      color: #FFFFFF; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-    .showcase-sub {
-      margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.92); font-weight: 500;
-    }
-
-    .detail-nav {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
-    }
-    .detail-nav-right { display: flex; gap: 6px; align-items: center; }
-    .hero-detail {
-      position: relative; border-radius: 20px; overflow: hidden;
-      margin-top: 6px; border: 1px solid var(--border);
-      background: #221E1D; aspect-ratio: 16 / 10;
-    }
-    .hero-detail img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-detail-banner {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      padding: 32px 18px 16px 18px;
-      background: linear-gradient(to top, rgba(20, 15, 13, 0.92) 0%, rgba(20, 15, 13, 0.62) 60%, rgba(20, 15, 13, 0) 100%);
-      color: #FFFFFF;
-    }
-    .hero-detail-title {
-      margin: 0; font-size: 21px; font-weight: 800; line-height: 1.15;
-      font-family: 'Nunito', ui-rounded, "SF Pro Rounded", sans-serif;
-      letter-spacing: -0.2px; color: #FFFFFF;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; margin-top: 14px;
-    }
-    .card-prep { background: var(--prep-bg); border-color: var(--prep-border); }
-    .card-prep h3 { color: var(--prep-text) !important; }
-    .card-shop { background: var(--shop-bg); border-color: var(--shop-border); }
-    .card-shop h3 { color: var(--shop-text) !important; }
-    .card-shop .btn-secondary {
-      color: var(--shop-text); border-color: var(--shop-border); background: #FFFFFF;
-    }
-
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 12px;
-    }
-    .card h3 {
-      margin: 0; font-size: 13px; text-transform: uppercase;
-      letter-spacing: 0.6px; color: var(--accent);
-    }
-    .mult-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .mult-controls { display: flex; align-items: center; gap: 10px; }
-    .mult-btn {
-      width: 34px; height: 34px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg);
-      font-size: 18px; font-weight: 700; color: var(--text); cursor: pointer;
-    }
-    .mult-val { min-width: 82px; text-align: center; font-weight: 800; font-size: 14px; }
-
-    .toggle-etapas {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 12px; margin-top: 12px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .toggle-etapas input { width: auto; transform: scale(1.2); accent-color: var(--accent); }
-
-    .parte-box {
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-top: 10px; background: #FDFBF8;
-    }
-    .parte-box-prep { border-color: var(--prep-border); background: rgba(255, 255, 255, 0.55); }
-    .parte-badge {
-      display: inline-block; font-size: 11px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.6px;
-      background: var(--accent-soft); color: var(--accent);
-      padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
-    }
-    .parte-badge-prep { background: #D9EDE0; color: var(--prep-text); }
-    .grupo-title {
-      font-size: 11px; font-weight: 800; color: var(--muted);
-      letter-spacing: 0.7px; margin: 10px 0 4px; padding-bottom: 3px;
-      border-bottom: 1px dashed var(--border);
-    }
-    .ing-item {
-      display: flex; align-items: center; gap: 10px; padding: 8px 0;
-      border-bottom: 1px solid #F3EEE7; cursor: pointer;
-    }
-    .ing-item:last-child { border-bottom: none; }
-    .ing-check {
-      width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
-      border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
-    }
-    .ing-item.checked .ing-check { background: var(--ok); border-color: var(--ok); }
-    .ing-item.checked .ing-check::after { content: "✓"; color: #fff; font-size: 12px; font-weight: 900; }
-    .ing-item.checked .ing-name { text-decoration: line-through; color: var(--muted); }
-    .ing-name { flex: 1; font-size: 14px; font-weight: 500; }
-    .ing-qty { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; text-align: right; }
-    .ing-grams { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 3px; }
-
-    .passo-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(45, 106, 79, 0.14); }
-    .passo-item:last-child { border-bottom: none; }
-    .passo-num {
-      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-      background: #D9EDE0; color: var(--prep-text);
-      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    }
-    .passo-body { flex: 1; min-width: 0; }
-    .passo-txt { font-size: 14px; color: var(--text); }
-
-    .step-timer-card {
-      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
-      background: var(--prep-timer-bg); border: 1px solid var(--prep-timer-border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
-    .step-timer-card.done-alert { background: #CDEBD6; border-color: var(--ok); }
-    .step-timer-left { display: flex; align-items: center; gap: 8px; }
-    .step-timer-display {
-      font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
-      color: var(--prep-text); min-width: 58px;
-    }
-    .step-timer-actions { display: flex; gap: 6px; }
-    .btn-mini {
-      border: none; border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-mini-start { background: var(--prep-text); color: #fff; }
-    .btn-mini-pause { background: var(--gold); color: #fff; }
-    .btn-mini-reset { background: #fff; color: var(--muted); border: 1px solid var(--prep-border); }
-
-    .timer-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .timer-display { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; margin-right: auto; }
-    .timer-stepper { display: flex; align-items: center; gap: 6px; }
-    .timer-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
-
-    .compras-preview {
-      width: 100%; border-radius: 12px; border: 1px solid var(--shop-border);
-      background: #FFFFFF; padding: 12px; font-size: 13px; color: var(--text);
-      resize: vertical; min-height: 120px; font-family: inherit;
-    }
-
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--text);
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .ing-row {
-      display: grid; grid-template-columns: 1.8fr 0.8fr 0.9fr 0.9fr auto; gap: 5px;
-      margin-bottom: 8px; align-items: center;
-    }
-    .ing-row.com-etapas {
-      grid-template-columns: 1.6fr 0.7fr 0.85fr 0.95fr 0.85fr auto;
-    }
-    .passo-row {
-      display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
-      background: #FDFBF8; border: 1px solid var(--border); padding: 10px; border-radius: 12px;
-      transition: opacity 0.15s ease, box-shadow 0.15s ease;
-    }
-    .passo-row.dragging {
-      opacity: 0.65; border-color: var(--accent);
-      box-shadow: 0 8px 20px rgba(200, 75, 49, 0.18);
-    }
-    .passo-row-top { display: flex; gap: 6px; align-items: center; }
-    .drag-handle {
-      width: 30px; height: 32px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; color: var(--muted); cursor: grab;
-      border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
-      touch-action: none; user-select: none;
-    }
-    .drag-handle:active { cursor: grabbing; color: var(--accent); }
-    .passo-parte { width: 108px; flex-shrink: 0; }
-    .passo-timer-input { width: 82px; flex-shrink: 0; }
-
-    .crop-box {
-      width: 100%; aspect-ratio: 16 / 10; border-radius: 14px;
-      overflow: hidden; background: #221E1D; border: 1px solid var(--border);
-      position: relative; touch-action: none; margin-top: 8px;
-    }
-    .crop-box canvas { width: 100%; height: 100%; display: block; }
-    .param-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--bg); border: 1px solid var(--border);
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin: 3px;
-    }
-    .param-chip button {
-      border: none; background: none; color: var(--danger); font-weight: 900; cursor: pointer; padding: 0;
-    }
-
-    .hidden { display: none !important; }
-    .loader {
-      position: fixed; inset: 0; background: rgba(250, 247, 242, 0.88);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; color: var(--accent); z-index: 999; font-size: 15px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Receitas">
+<meta name="theme-color" content="#C84B31">
+<title>Caderno de Família — Receitas de Reilly Lopes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<style>
+:root{--bg:#FAF7F2;--surface:#fff;--text:#221E1D;--muted:#6E6560;--border:#E8E0D5;--accent:#C84B31;--accent-soft:#FBECE8;--prep-bg:#F0F7F2;--prep-border:#C6E2CF;--prep-text:#2D6A4F;--shop-bg:#EFF5FB;--shop-border:#C5D9EE;--shop-text:#255785;--gold:#C88A2E;--ok:#2D6A4F;--danger:#B91C1C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+body.com-barra{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.container{max-width:560px;margin:0 auto}
+.hidden{display:none!important}
+button{font-family:inherit}
+.brand-hero{display:flex;align-items:center;gap:14px;padding:8px 2px 16px;cursor:pointer}
+.brand-hero img{width:78px;height:78px;border-radius:20px;object-fit:cover;border:1.5px solid var(--border);box-shadow:0 4px 14px rgba(34,30,29,.14);flex-shrink:0}
+.brand-title{margin:0;font-size:29px;font-weight:900;font-family:Nunito,ui-rounded,sans-serif;letter-spacing:-.4px;line-height:1.08}
+.brand-sub{margin:3px 0 0;font-size:14px;font-weight:800;color:var(--accent)}
+.vitrine-meta{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;color:var(--muted);font-size:13px;font-weight:700}
+.view-toggle{display:flex;gap:6px}
+.view-toggle button{width:36px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:16px;cursor:pointer;color:var(--muted)}
+.view-toggle button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.filter-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter-tag{display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);color:var(--accent);border:1px solid #F3CDBF;border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;font-weight:800}
+.filter-tag button{border:none;background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-weight:900;line-height:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid.lista{grid-template-columns:1fr}
+.recipe-card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);background:#221E1D;aspect-ratio:4/3.4;cursor:pointer;box-shadow:0 6px 18px rgba(34,30,29,.08)}
+.grid.lista .recipe-card{aspect-ratio:16/8}
+.recipe-card img{width:100%;height:100%;object-fit:cover;display:block}
+.no-photo{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px;background:linear-gradient(135deg,#3A2E2B,#221E1D)}
+.cat-pill{position:absolute;top:10px;left:10px;background:rgba(20,15,13,.72);color:#fff;font-size:9px;font-weight:800;letter-spacing:.6px;padding:5px 9px;border-radius:999px;max-width:75%}
+.time-pill{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.93);font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
+.recipe-banner{position:absolute;left:0;right:0;bottom:0;padding:34px 13px 12px;background:linear-gradient(to top,rgba(20,15,13,.93),rgba(20,15,13,.55) 60%,transparent);color:#fff}
+.recipe-title{margin:0;font-size:17px;font-weight:900;line-height:1.15;font-family:Nunito,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.grid.lista .recipe-title{font-size:20px}
+.recipe-sub{margin-top:3px;font-size:11.5px;color:rgba(255,255,255,.93);font-weight:600}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:8px 10px calc(env(safe-area-inset-bottom) + 8px)}
+.bottom-bar-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1.25fr 1fr 1.15fr;gap:6px}
+.bottom-bar button{border:none;background:transparent;border-radius:14px;padding:8px 2px 6px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.bottom-bar button .ic{font-size:20px;line-height:1}
+.bottom-bar button.active{color:var(--accent);background:var(--accent-soft)}
+.bottom-bar button.nova{color:#fff;background:var(--accent)}
+.search-expand{max-width:560px;margin:0 auto 8px;display:flex;gap:8px}
+.search-expand input{flex:1;padding:12px 14px;border-radius:14px;border:1.5px solid var(--accent);font-size:16px;outline:none;background:#fff;color:var(--text)}
+.sheet-back{position:fixed;inset:0;background:rgba(20,15,13,.45);z-index:70;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:82vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-family:Nunito,sans-serif;font-size:19px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cat-option{border:1px solid var(--border);background:#fff;border-radius:14px;padding:13px;text-align:left;cursor:pointer;font-weight:800;font-size:13px;color:var(--text)}
+.cat-option small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
+.cat-option.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-option.active small{color:rgba(255,255,255,.85)}
+.detail-nav{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.detail-nav-right{display:flex;gap:6px;align-items:center}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:0 14px;height:38px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn-share{background:#E7F3EC;color:#1E6B43;border:1px solid #B7DEC7;padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn-danger{background:#FEE2E2;color:var(--danger);border:1px solid #FECACA;padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:#221E1D;aspect-ratio:16/10}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-banner{position:absolute;left:0;right:0;bottom:0;padding:38px 18px 16px;background:linear-gradient(to top,rgba(20,15,13,.93),rgba(20,15,13,.55) 60%,transparent);color:#fff}
+.hero-title{margin:0;font-size:24px;font-weight:900;line-height:1.12;font-family:Nunito,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;margin-top:14px}
+.card-prep{background:var(--prep-bg);border-color:var(--prep-border)}
+.card-prep h3{color:var(--prep-text)!important}
+.card h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.card-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.wake-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch{position:relative;width:52px;height:30px;flex-shrink:0}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;background:#D8CFC2;border-radius:999px;transition:.2s}
+.switch .track:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch input:checked + .track{background:var(--ok)}
+.switch input:checked + .track:after{left:25px}
+.mult-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mult-controls{display:flex;align-items:center;gap:9px}
+.mult-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--border);background:var(--bg);font-size:19px;font-weight:800;cursor:pointer;color:var(--text)}
+.mult-val{min-width:86px;text-align:center;font-weight:900;font-size:14px}
+.fator-row{display:flex;gap:8px;margin-top:12px}
+.fator-row button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--border);background:var(--bg);font-weight:900;cursor:pointer;color:var(--muted)}
+.fator-row button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.parte-box{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;background:#FDFBF8}
+.parte-box-prep{border-color:var(--prep-border);background:rgba(255,255,255,.55)}
+.parte-badge{display:inline-block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px;margin-bottom:6px}
+.parte-badge-prep{background:#D9EDE0;color:var(--prep-text)}
+.grupo-title{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.7px;margin:10px 0 4px;padding-bottom:3px;border-bottom:1px dashed var(--border)}
+.ing-item{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid #F3EEE7;cursor:pointer;min-height:44px}
+.ing-item:last-child{border-bottom:none}
+.check{width:24px;height:24px;border-radius:7px;flex-shrink:0;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;background:#fff}
+.checked .check{background:var(--ok);border-color:var(--ok)}
+.checked .check:after{content:"✓";color:#fff;font-size:14px;font-weight:900}
+.ing-name{flex:1;font-size:14.5px;font-weight:550}
+.checked .ing-name{text-decoration:line-through;color:var(--muted)}
+.ing-qty{font-size:13.5px;font-weight:800;color:var(--accent);white-space:nowrap;text-align:right}
+.ing-grams{font-size:11px;font-weight:650;color:var(--muted)}
+.passo-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(45,106,79,.14)}
+.passo-item:last-child{border-bottom:none}
+.passo-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:#D9EDE0;color:var(--prep-text);font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.passo-body{flex:1;min-width:0}
+.passo-txt{font-size:15px}
+.timer-card{margin-top:9px;padding:10px 12px;border-radius:12px;background:#E4F1E8;border:1px solid #B9DBC4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.timer-card.done{background:#CDEBD6;border-color:var(--ok)}
+.timer-disp{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--prep-text);min-width:62px}
+.btn-mini{border:none;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
+.btn-mini-start{background:var(--prep-text);color:#fff}
+.btn-mini-pause{background:var(--gold);color:#fff}
+.btn-mini-reset{background:#fff;color:var(--muted);border:1px solid var(--prep-border)}
+.cook-btn{width:100%;height:52px;border:none;border-radius:16px;background:var(--prep-text);color:#fff;font-size:16.5px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 6px 16px rgba(45,106,79,.28)}
+.progress-wrap{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 15px;box-shadow:0 6px 18px rgba(34,30,29,.09)}
+.progress-bar{height:12px;background:#EDE5D8;border-radius:999px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--ok),#40916C);border-radius:999px;transition:width .35s}
+.cook-step{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-top:11px;align-items:flex-start}
+.cook-step.done{opacity:.72;background:var(--prep-bg);border-color:var(--prep-border)}
+.cook-step.done .passo-txt{text-decoration:line-through;color:var(--muted)}
+.done-btn{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--prep-border);background:#fff;cursor:pointer;flex-shrink:0;font-size:17px;color:#fff;font-weight:900}
+.done .done-btn{background:var(--ok);border-color:var(--ok)}
+.compras-toggle{width:100%;display:flex;align-items:center;gap:11px;background:var(--shop-bg);border:1px solid var(--shop-border);color:var(--shop-text);border-radius:16px;padding:15px;margin-top:14px;font-size:15px;font-weight:900;cursor:pointer;text-align:left}
+.compras-body{background:var(--shop-bg);border:1px solid var(--shop-border);border-top:none;border-radius:0 0 16px 16px;padding:14px;margin-top:-8px}
+.compras-text{width:100%;border-radius:12px;border:1px solid var(--shop-border);background:#fff;padding:12px;font-size:13.5px;min-height:150px;font-family:inherit;color:var(--text);resize:vertical}
+label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:13px 0 5px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:15px;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-etapas{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:14px;font-size:13.5px;font-weight:750;cursor:pointer;color:var(--text)}
+.toggle-etapas input{width:auto;transform:scale(1.25);accent-color:var(--accent)}
+.import-box{background:var(--accent-soft);border:1px dashed #E5A58F;border-radius:14px;padding:13px;margin-top:14px}
+.import-box textarea{min-height:92px}
+.ing-edit{border:1px solid var(--border);border-radius:14px;padding:11px;margin-bottom:10px;background:#FDFBF8}
+.ing-edit-top{display:flex;gap:7px}
+.ing-edit-top input{flex:1;min-width:0}
+.ing-edit-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin-top:7px}
+.ing-edit-grid.com-etapas{grid-template-columns:1fr 1.1fr 1.1fr}
+.passo-edit{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;background:#FDFBF8;border:1px solid var(--border);padding:11px;border-radius:14px}
+.passo-edit.dragging{opacity:.65;border-color:var(--accent)}
+.passo-edit-top{display:flex;gap:6px;align-items:center}
+.drag-handle{width:34px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--muted);cursor:grab;border-radius:9px;background:var(--bg);border:1px solid var(--border);touch-action:none;user-select:none}
+.crop-box{width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#221E1D;border:1px solid var(--border);position:relative;touch-action:none;margin-top:8px}
+.crop-box canvas{width:100%;height:100%;display:block}
+.param-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);padding:6px 8px 6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;margin:3px}
+.param-chip button{border:none;background:#FEE2E2;color:var(--danger);width:21px;height:21px;border-radius:50%;font-weight:900;cursor:pointer;line-height:1}
+.param-add{display:flex;gap:7px;margin-bottom:9px}
+.param-add input{flex:1;min-width:0}
+.catalogo-list{max-height:330px;overflow:auto;margin-top:8px}
+.catalogo-item{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #F3EEE7;font-size:13.5px}
+.catalogo-item .meta{color:var(--muted);font-size:11.5px;font-weight:700}
+.catalogo-item button{margin-left:auto;border:none;background:#FEE2E2;color:var(--danger);width:26px;height:26px;border-radius:50%;font-weight:900;cursor:pointer;flex-shrink:0}
+.loader{position:fixed;inset:0;background:rgba(250,247,242,.9);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);z-index:999;font-size:15.5px;text-align:center;padding:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:#221E1D;color:#fff;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:800;z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:380px){.brand-title{font-size:25px}.brand-hero img{width:66px;height:66px}}
+</style>
 </head>
 <body>
-  <div id="loader" class="loader">Carregando receitas...</div>
+<div id="loader" class="loader">Carregando receitas…</div>
+<div class="container">
 
-  <div class="container">
-    <div class="top-bar">
-      <div class="brand" onclick="irPara('home')">
-        <div class="app-logo-box" title="Caderno de Família">
-          <img
-            src="./icon-192.png"
-            alt="Caderno de Família"
-            class="app-logo-img"
-            onload="this.nextElementSibling.style.display='none'"
-            onerror="this.style.display='none'"
-          />
-          <span class="app-logo-fallback">👨‍🍳</span>
-        </div>
-        <div class="brand-text">
-          <h1 class="brand-title">Caderno de Família</h1>
-          <p class="brand-sub">Receitas de Reilly Lopes</p>
-        </div>
+  <!-- VITRINE -->
+  <div id="homeView">
+    <div class="brand-hero" onclick="limparFiltros()">
+      <img src="./icon-192.png" alt="Caderno de Família">
+      <div>
+        <h1 class="brand-title">Caderno de Família</h1>
+        <p class="brand-sub">Receitas de Reilly Lopes</p>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" onclick="abrirParametros()" title="Parâmetros">⚙️</button>
-        <button class="btn-primary" onclick="abrirCadastro(null)">+ Nova</button>
+    </div>
+    <div class="vitrine-meta">
+      <span id="contagemReceitas"></span>
+      <div class="view-toggle">
+        <button id="btnGrade" onclick="setModoVitrine('grade')" title="Grade">▦</button>
+        <button id="btnLista" onclick="setModoVitrine('lista')" title="Lista">☰</button>
+      </div>
+    </div>
+    <div id="filterTags" class="filter-tags"></div>
+    <div id="showcaseGrid" class="grid"></div>
+  </div>
+
+  <!-- DETALHE -->
+  <div id="detailView" class="hidden">
+    <div class="detail-nav">
+      <button class="btn-secondary" onclick="irPara('home')">← Receitas</button>
+      <div class="detail-nav-right">
+        <button class="btn-share" onclick="compartilharReceitaJPG()">📤 Compartilhar</button>
+        <button class="btn-secondary" onclick="editarReceitaAtual()">✏️ Editar</button>
+        <button class="btn-danger" onclick="apagarReceitaAtual()">🗑️</button>
+      </div>
+    </div>
+    <div class="hero">
+      <img id="detailFoto" alt="Foto da receita" style="display:none">
+      <div id="detailNoPhoto" class="no-photo" style="display:none"><span style="font-size:36px">🍽️</span><span style="font-size:13px;opacity:.85">Sem foto cadastrada</span></div>
+      <span id="detailCatPill" class="cat-pill"></span>
+      <span id="detailTimePill" class="time-pill"></span>
+      <div class="hero-banner"><h2 id="detailNome" class="hero-title"></h2><div id="detailSub" class="recipe-sub"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="wake-row">
+        <div><strong style="font-size:14.5px">☀️ Tela sempre acesa</strong><div class="note" id="wakeNote" style="margin-top:2px">Para cozinhar sem a tela apagar.</div></div>
+        <label class="switch" style="margin:0"><input type="checkbox" id="wakeToggle" onchange="alternarWakeLock(this.checked)"><span class="track"></span></label>
       </div>
     </div>
 
-    <!-- VIEW 1: VITRINE -->
-    <div id="homeView">
-      <input type="text" id="buscaInput" class="search-box" placeholder="🔍 Buscar por receita ou ingrediente..." oninput="renderVitrine()">
-      <div id="chipsRow" class="chips-row"></div>
-      <div id="showcaseGrid" class="showcase-grid"></div>
-    </div>
-
-    <!-- VIEW 2: DETALHES -->
-    <div id="detailView" class="hidden">
-      <div class="detail-nav">
-        <button class="btn-secondary" onclick="irPara('home')">← Receitas</button>
-        <div class="detail-nav-right">
-          <button class="btn-share" onclick="compartilharReceitaJPG()">📤 Compartilhar</button>
-          <button class="btn-secondary" onclick="editarReceitaAtual()">✏️ Editar</button>
-          <button class="btn-danger" onclick="apagarReceitaAtual()">🗑️</button>
+    <div class="card">
+      <div class="mult-row">
+        <div><strong style="font-size:14.5px">Rendimento</strong><div id="detailRendDesc" class="note" style="margin-top:2px"></div></div>
+        <div class="mult-controls">
+          <button class="mult-btn" onclick="alterarPorcoes(-1)">−</button>
+          <div id="porcoesVal" class="mult-val"></div>
+          <button class="mult-btn" onclick="alterarPorcoes(1)">+</button>
         </div>
       </div>
-
-      <div id="heroDetail" class="hero-detail">
-        <img id="detailFoto" src="" alt="Foto da Receita" style="display:none;">
-        <div id="detailNoPhoto" class="showcase-placeholder" style="display:none;">
-          <span style="font-size:34px;">🍽️</span>
-          <span style="font-size:13px;opacity:0.8;">Sem foto cadastrada</span>
-        </div>
-        <span id="detailCatPill" class="showcase-cat-pill"></span>
-        <span id="detailTimePill" class="showcase-time-pill"></span>
-        <div class="hero-detail-banner">
-          <div>
-            <h2 id="detailNome" class="hero-detail-title"></h2>
-            <div id="detailSub" class="showcase-sub"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="mult-row">
-          <div>
-            <strong style="font-size:14px;">Rendimento</strong>
-            <div id="detailRendDesc" style="font-size:12px; color:var(--muted);"></div>
-          </div>
-          <div class="mult-controls">
-            <button class="mult-btn" onclick="alterarPorcoes(-1)">−</button>
-            <div id="porcoesVal" class="mult-val">1 pessoa</div>
-            <button class="mult-btn" onclick="alterarPorcoes(1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><h3>Mise en Place</h3></div>
-        <div id="ingredientesContainer"></div>
-      </div>
-
-      <div class="card card-prep">
-        <div class="card-header"><h3>Modo de Preparo</h3></div>
-        <div id="passosContainer"></div>
-      </div>
-
-      <div id="obsCard" class="card hidden">
-        <div class="card-header"><h3>Observações do Chef</h3></div>
-        <p id="detailObs" style="margin:0; font-size:14px; color:var(--muted);"></p>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><h3>Timer Geral</h3></div>
-        <div class="timer-row">
-          <div id="timerDisplay" class="timer-display">10:00</div>
-          <div class="timer-stepper">
-            <button class="mult-btn" onclick="ajustarTimerGeral(-1)">−</button>
-            <button class="mult-btn" onclick="ajustarTimerGeral(1)">+</button>
-          </div>
-          <button class="btn-primary" id="timerBtn" onclick="toggleTimer()">Iniciar</button>
-          <button class="btn-secondary" onclick="resetTimer()">Zerar</button>
-        </div>
-        <div class="timer-note">Aviso sonoro automático com a tela ativa. Para descansos longos com tela bloqueada, use o timer nativo do iPhone.</div>
-      </div>
-
-      <div class="card card-shop">
-        <div class="card-header">
-          <h3>Lista de Compras</h3>
-          <button type="button" class="btn-secondary" id="btnCopiarLista" onclick="copiarListaCompras()">📋 Copiar lista</button>
-        </div>
-        <textarea id="comprasTexto" class="compras-preview" readonly></textarea>
+      <div class="fator-row">
+        <button data-fator="0.5" onclick="setFator(0.5)">½ receita</button>
+        <button data-fator="1" onclick="setFator(1)">1 receita</button>
+        <button data-fator="2" onclick="setFator(2)">2 receitas</button>
       </div>
     </div>
 
-    <!-- VIEW 3: CADASTRO / EDIÇÃO -->
-    <div id="cadastroView" class="hidden">
-      <div class="detail-nav">
-        <button class="btn-secondary" onclick="irPara('home')">← Cancelar</button>
-        <strong id="cadTitle" style="font-size:15px;">Nova Receita</strong>
-      </div>
+    <button class="cook-btn" onclick="abrirModoCozinha()">👨‍🍳 Começar a cozinhar</button>
 
-      <form onsubmit="enviarReceita(event)" class="card">
-        <input type="hidden" id="cadId">
-        <input type="hidden" id="cadFotoExistente">
-
-        <label>Nome da Receita *</label>
-        <input type="text" id="cadNome" required placeholder="Ex: Cookie">
-
-        <div class="grid-2">
-          <div>
-            <label>Categoria *</label>
-            <select id="cadCat"></select>
-          </div>
-          <div>
-            <label>Tempo</label>
-            <input type="text" id="cadTempo" placeholder="Ex: 1h">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label>Rendimento</label>
-            <input type="text" id="cadRendDesc" placeholder="Ex: 110 und">
-          </div>
-          <div>
-            <label>Serve quantas pessoas?</label>
-            <input type="number" id="cadPorcoes" min="1" value="10">
-          </div>
-        </div>
-
-        <label class="toggle-etapas">
-          <input type="checkbox" id="cadMultiEtapas" onchange="alternarModoEtapas()">
-          <span>Receita com múltiplas etapas (separar Massa, Recheio, Molho, Montagem...)</span>
-        </label>
-
-        <label>Foto da Receita (arraste para enquadrar)</label>
-        <input type="file" id="cadFotoInput" accept="image/*" onchange="carregarFotoCrop(event)">
-        <div id="cropWrapper" class="hidden">
-          <div class="crop-box"><canvas id="cropCanvas" width="800" height="500"></canvas></div>
-          <label>Zoom</label>
-          <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1" oninput="desenharCrop()" style="width:100%;">
-        </div>
-
-        <label style="margin-top:16px;">Ingredientes (novos itens salvam automaticamente na lista padrão)</label>
-        <datalist id="catalogoDatalist"></datalist>
-        <div id="cadIngsList"></div>
-        <button type="button" class="btn-secondary" style="width:100%; margin-top:6px;" onclick="addIngRow()">+ Adicionar Ingrediente</button>
-
-        <label style="margin-top:16px;">Modo de Preparo (arraste ⠿ para reordenar etapas)</label>
-        <div id="cadPassosList"></div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:6px;">
-          <button type="button" class="btn-secondary" onclick="addPassoRow('', 'GERAL', '')">+ Passo de preparo</button>
-          <button type="button" class="btn-secondary" style="background:var(--prep-timer-bg); border-color:var(--prep-timer-border); color:var(--prep-text);" onclick="addPassoRow('Esperar 15 minutos', 'GERAL', 15)">+ Timer / Espera</button>
-        </div>
-
-        <label>Observações</label>
-        <textarea id="cadObs" rows="3" placeholder="Dicas de forno, armazenamento..."></textarea>
-
-        <button type="submit" class="btn-primary" style="width:100%; height:44px; margin-top:16px; font-size:15px;">Salvar Receita</button>
-      </form>
+    <div class="card">
+      <div class="card-header"><h3>Mise en Place</h3></div>
+      <div id="ingredientesContainer"></div>
     </div>
 
-    <!-- VIEW 4: PARÂMETROS -->
-    <div id="parametrosView" class="hidden">
-      <div class="detail-nav">
-        <button class="btn-secondary" onclick="irPara('home')">← Voltar</button>
-        <strong style="font-size:15px;">Parâmetros</strong>
-      </div>
+    <div class="card card-prep">
+      <div class="card-header"><h3>Modo de Preparo</h3></div>
+      <div id="passosContainer"></div>
+    </div>
 
-      <div class="card">
-        <div class="card-header"><h3>Categorias</h3></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" id="pNewCat" placeholder="Ex: PRATO PRINCIPAL">
-          <button class="btn-primary" onclick="addParam('categorias','pNewCat')">+</button>
-        </div>
-        <div id="pListCat"></div>
-      </div>
+    <div id="obsCard" class="card hidden">
+      <div class="card-header"><h3>Observações do Chef</h3></div>
+      <p id="detailObs" style="margin:0;font-size:14.5px;color:var(--muted);white-space:pre-wrap"></p>
+    </div>
 
-      <div class="card">
-        <div class="card-header"><h3>Etapas do Preparo</h3></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" id="pNewEtapa" placeholder="Ex: MONTAGEM">
-          <button class="btn-primary" onclick="addParam('etapasPreparo','pNewEtapa')">+</button>
-        </div>
-        <div id="pListEtapa"></div>
+    <button class="compras-toggle" id="comprasToggle" onclick="alternarCompras()">
+      <span style="font-size:21px">🛒</span><span style="flex:1">Lista de compras desta receita</span><span id="comprasSeta">▸</span>
+    </button>
+    <div id="comprasBody" class="compras-body hidden">
+      <textarea id="comprasTexto" class="compras-text" readonly></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <button class="btn-primary" style="height:44px" id="btnCopiarLista" onclick="copiarListaCompras()">📋 Copiar</button>
+        <button class="btn-share" style="height:44px" onclick="enviarListaWhatsApp()">💬 WhatsApp</button>
       </div>
-
-      <div class="card">
-        <div class="card-header"><h3>Tipos de Mise en Place</h3></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" id="pNewTipo" placeholder="Ex: TEMPEROS">
-          <button class="btn-primary" onclick="addParam('tipos','pNewTipo')">+</button>
-        </div>
-        <div id="pListTipo"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><h3>Unidades de Medida</h3></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" id="pNewUn" placeholder="Ex: xícara, a gosto">
-          <button class="btn-primary" onclick="addParam('unidades','pNewUn')">+</button>
-        </div>
-        <div id="pListUn"></div>
-      </div>
-
-      <button class="btn-primary" style="width:100%; height:44px; margin-top:14px;" onclick="salvarParams()">Salvar Parâmetros</button>
     </div>
   </div>
 
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxiYCDuEfjJgWf0_4uVrW5lYWBWWA1AiYeIzuEFpPX2tslRkLxWGJtNlNE0jt5ecc9ecg/exec';
+  <!-- MODO COZINHA -->
+  <div id="cozinhaView" class="hidden">
+    <div class="detail-nav">
+      <button class="btn-secondary" onclick="irPara('detail')">← Receita</button>
+      <strong id="cozinhaTitulo" style="font-size:15px"></strong>
+    </div>
+    <div class="progress-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <strong id="progressoTexto" style="font-size:14.5px"></strong>
+        <strong id="progressoPct" style="color:var(--prep-text);font-size:17px"></strong>
+      </div>
+      <div class="progress-bar"><div id="progressoFill" class="progress-fill" style="width:0%"></div></div>
+      <div class="wake-row" style="margin-top:11px">
+        <span style="font-size:13.5px;font-weight:800">☀️ Tela sempre acesa</span>
+        <label class="switch" style="margin:0"><input type="checkbox" id="wakeToggleCook" onchange="alternarWakeLock(this.checked)"><span class="track"></span></label>
+      </div>
+    </div>
+    <div id="cozinhaPassos"></div>
+    <div id="cozinhaFim" class="card hidden" style="text-align:center">
+      <div style="font-size:38px">🎉</div>
+      <strong style="font-family:Nunito,sans-serif;font-size:19px">Receita concluída!</strong>
+      <p class="note">Bom apetite, família.</p>
+      <button class="btn-secondary" onclick="reiniciarCozinha()">↺ Recomeçar</button>
+    </div>
+  </div>
 
-    let receitas = [];
-    let parametros = {
-      categorias: ['PRATO PRINCIPAL', 'MASSAS', 'BOLOS', 'PÃES'],
-      tipos: ['LÍQUIDOS', 'SECOS', 'BASE CREMOSA', 'INCLUSÕES', 'TEMPEROS'],
-      unidades: ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto'],
-      etapasPreparo: ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM']
-    };
+  <!-- CADASTRO -->
+  <div id="cadastroView" class="hidden">
+    <div class="detail-nav">
+      <button class="btn-secondary" onclick="cancelarCadastro()">← Cancelar</button>
+      <strong id="cadTitle" style="font-size:15.5px">Nova Receita</strong>
+    </div>
+    <form onsubmit="enviarReceita(event)" class="card" id="cadForm">
+      <input type="hidden" id="cadId"><input type="hidden" id="cadFotoExistente">
+      <label>Nome da Receita *</label>
+      <input type="text" id="cadNome" required placeholder="Ex: Cookie">
+      <div class="grid-2">
+        <div><label>Categoria *</label><select id="cadCat"></select></div>
+        <div><label>Tempo</label><input type="text" id="cadTempo" placeholder="Ex: 1h"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Rendimento</label><input type="text" id="cadRendDesc" placeholder="Ex: 110 und"></div>
+        <div><label>Serve quantas pessoas?</label><input type="number" id="cadPorcoes" min="1" value="10"></div>
+      </div>
+      <label class="toggle-etapas"><input type="checkbox" id="cadMultiEtapas" onchange="alternarModoEtapas()"><span>Receita com múltiplas etapas (Massa, Recheio, Molho, Montagem…)</span></label>
 
-    const DENSIDADE_SECOS = [
+      <label>Foto da Receita (arraste para posicionar)</label>
+      <input type="file" id="cadFotoInput" accept="image/*" onchange="carregarFotoCrop(event)">
+      <div id="cropWrapper" class="hidden">
+        <div class="crop-box"><canvas id="cropCanvas" width="800" height="500"></canvas></div>
+        <label>Zoom</label>
+        <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1" oninput="desenharCrop()" style="width:100%">
+      </div>
+
+      <div class="import-box">
+        <strong style="font-size:14.5px">📋 Importar ingredientes</strong>
+        <p class="note" style="margin:4px 0 9px">Cole da internet, uma linha por ingrediente. Eu separo quantidade, unidade e nome.</p>
+        <textarea id="importTexto" placeholder="2 xícaras de farinha de trigo&#10;200 g de manteiga&#10;3 ovos&#10;1 colher de chá de fermento"></textarea>
+        <button type="button" class="btn-primary" style="width:100%;height:42px;margin-top:9px" onclick="importarLinhas()">Importar linhas como ingredientes</button>
+      </div>
+
+      <label style="margin-top:18px">Ingredientes</label>
+      <datalist id="catalogoDatalist"></datalist>
+      <div id="cadIngsList"></div>
+      <button type="button" class="btn-secondary" style="width:100%" onclick="addIngRow()">+ Adicionar Ingrediente</button>
+
+      <label style="margin-top:18px">Modo de Preparo (arraste ⠿ para reordenar)</label>
+      <div id="cadPassosList"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn-secondary" onclick="addPassoRow('','GERAL','')">+ Passo de preparo</button>
+        <button type="button" class="btn-secondary" style="background:#E4F1E8;border-color:#B9DBC4;color:var(--prep-text)" onclick="addPassoRow('Esperar 15 minutos','GERAL',15)">+ Timer / Espera</button>
+      </div>
+
+      <label>Observações do Chef</label>
+      <textarea id="cadObs" rows="3" placeholder="Dica para lembrar depois: ponto, forno, armazenamento…"></textarea>
+      <p class="note" id="rascunhoNote"></p>
+      <button type="submit" class="btn-primary" style="width:100%;height:48px;margin-top:14px;font-size:15.5px">Salvar Receita</button>
+    </form>
+  </div>
+
+  <!-- PREFERÊNCIAS -->
+  <div id="preferenciasView" class="hidden">
+    <div class="detail-nav">
+      <button class="btn-secondary" onclick="irPara('home')">← Receitas</button>
+      <strong style="font-size:15.5px">⚙️ Preferências</strong>
+    </div>
+    <div class="card"><div class="card-header"><h3>Categorias</h3></div>
+      <div class="param-add"><input type="text" id="pNewCat" placeholder="Ex: PRATO PRINCIPAL"><button class="btn-primary" onclick="addParam('categorias','pNewCat',true)">+</button></div>
+      <div id="pListCat"></div></div>
+    <div class="card"><div class="card-header"><h3>Etapas do Preparo</h3></div>
+      <div class="param-add"><input type="text" id="pNewEtapa" placeholder="Ex: MONTAGEM"><button class="btn-primary" onclick="addParam('etapasPreparo','pNewEtapa',true)">+</button></div>
+      <div id="pListEtapa"></div></div>
+    <div class="card"><div class="card-header"><h3>Tipos de Mise en Place</h3></div>
+      <div class="param-add"><input type="text" id="pNewTipo" placeholder="Ex: TEMPEROS"><button class="btn-primary" onclick="addParam('tipos','pNewTipo',true)">+</button></div>
+      <div id="pListTipo"></div></div>
+    <div class="card"><div class="card-header"><h3>Unidades de Medida</h3></div>
+      <div class="param-add"><input type="text" id="pNewUn" placeholder="Ex: xícara, a gosto"><button class="btn-primary" onclick="addParam('unidades','pNewUn',false)">+</button></div>
+      <div id="pListUn"></div></div>
+    <div class="card"><div class="card-header"><h3>Catálogo de Ingredientes</h3><span class="note" id="catalogoCount" style="margin:0"></span></div>
+      <input type="text" id="pNovoIngNome" placeholder="Nome do ingrediente (ex: Farinha de aveia)">
+      <div class="grid-2" style="margin-top:8px">
+        <select id="pNovoIngClasse"></select>
+        <select id="pNovoIngUnidade"></select>
+      </div>
+      <button class="btn-primary" style="width:100%;height:42px;margin-top:9px" onclick="addCatalogo()">+ Incluir no catálogo</button>
+      <input type="text" id="pBuscaCatalogo" placeholder="🔍 Buscar no catálogo…" style="margin-top:12px" oninput="renderCatalogo()">
+      <div id="pListCatalogo" class="catalogo-list"></div></div>
+    <button class="btn-primary" id="btnSalvarPrefs" style="width:100%;height:48px;margin-top:14px;font-size:15.5px" onclick="salvarPreferencias()">Salvar Preferências</button>
+  </div>
+</div>
+
+<!-- BARRA INFERIOR (só vitrine) -->
+<div id="bottomBar" class="bottom-bar">
+  <div id="searchExpand" class="search-expand hidden">
+    <input type="text" id="buscaInput" placeholder="🔍 Receita ou ingrediente…" oninput="renderVitrine()">
+    <button class="btn-secondary" onclick="fecharBusca()">Fechar</button>
+  </div>
+  <div class="bottom-bar-inner">
+    <button id="barBuscar" onclick="alternarBusca()"><span class="ic">🔍</span>Buscar</button>
+    <button id="barCategoria" onclick="abrirFolhaCategorias()"><span class="ic">🏷️</span><span id="barCategoriaLabel">Todas</span></button>
+    <button class="nova" onclick="abrirCadastro(null)"><span class="ic">＋</span>Nova</button>
+    <button onclick="abrirPreferencias()"><span class="ic">⚙️</span>Preferências</button>
+  </div>
+</div>
+
+<div id="sheetBack" class="sheet-back hidden" onclick="if(event.target===this)fecharFolhaCategorias()">
+  <div class="sheet">
+    <h3>🏷️ Categoria</h3>
+    <div id="catGrid" class="cat-grid"></div>
+    <button class="btn-secondary" style="width:100%;height:44px;margin-top:14px" onclick="fecharFolhaCategorias()">Fechar</button>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxiYCDuEfjJgWf0_4uVrW5lYWBWWA1AiYeIzuEFpPX2tslRkLxWGJtNlNE0jt5ecc9ecg/exec';
+const CACHE_KEY='cadernoFamiliaDadosV2', CHECK_KEY='cadernoFamiliaChecksV2', WAKE_KEY='cadernoFamiliaWakeLock', VIEW_KEY='cadernoFamiliaVitrine', DRAFT_KEY='cadernoFamiliaRascunho';
+let receitas=[], catalogo=[];
+let parametros={categorias:['PRATO PRINCIPAL','MASSAS','BOLOS','PÃES'],tipos:['LÍQUIDOS','SECOS','BASE CREMOSA','INCLUSÕES','TEMPEROS'],unidades:['g','kg','ml','L','un','xícara','colheres de sopa','colheres de chá','a gosto'],etapasPreparo:['GERAL','MASSA','RECHEIO','MOLHO','COBERTURA','MONTAGEM']};
+let categoriaAtiva='TODAS', receitaAtual=null, porcoesAtuais=1;
+let modoVitrine=localStorage.getItem(VIEW_KEY)||'grade';
+let checks={}; try{checks=JSON.parse(localStorage.getItem(CHECK_KEY)||'{}')}catch(e){checks={}}
+let cookDone=new Set();
+const stepTimers={};
+let audioCtx=null, wakeLockObj=null;
+let wakePref=localStorage.getItem(WAKE_KEY); wakePref=wakePref===null?true:wakePref==='1';
+let cropImg=null,cropOffsetX=0,cropOffsetY=0,isDragging=false,lastX=0,lastY=0,fotoModificada=false;
+
+const DENSIDADE_SECOS = [
       { keys: ['farinha de trigo', 'trigo', 'fuba', 'fubá'], xic: 120, cs: 8, cc: 2.5 },
       { keys: ['farinha de mandioca'], xic: 180, cs: 9, cc: 3 },
       { keys: ['farinha de rosca'], xic: 80, cs: 5, cc: 1.5 },
@@ -619,472 +427,343 @@
       { keys: ['mel'], xic: 300, cs: 18, cc: 6 }
     ];
 
-    function normalizarTexto(str) {
-      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    }
+    
 
-    function isUnidadeAGosto(unidade) {
-      return normalizarTexto(unidade).includes('gosto');
-    }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizarTexto(str){return String(str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function isUnidadeAGosto(unidade){return normalizarTexto(unidade).includes('gosto')}
+function calcularGramasAprox(nome,qtd,unidade){
+  const n=Number(qtd); if(!n||isNaN(n))return null;
+  const un=normalizarTexto(unidade).trim(); let tipoUn=null;
+  if(un.includes('xic'))tipoUn='xic'; else if(un.includes('sopa')||un==='cs')tipoUn='cs'; else if(un.includes('cha')||un==='cc')tipoUn='cc';
+  if(!tipoUn)return null;
+  const nomeNorm=normalizarTexto(nome);
+  const match=DENSIDADE_SECOS.find(d=>d.keys.some(k=>nomeNorm.includes(normalizarTexto(k))));
+  if(!match)return null;
+  const g=Math.round(n*match[tipoUn]); return g>0?g:null;
+}
+function formatarNumero(v){
+  if(isNaN(v))return '';
+  const fracs=[[0.25,'¼'],[1/3,'⅓'],[0.5,'½'],[2/3,'⅔'],[0.75,'¾']];
+  const inteiro=Math.floor(v+1e-9), resto=v-inteiro;
+  for(const [f,s] of fracs){ if(Math.abs(resto-f)<0.03) return (inteiro>0?inteiro+' ':'')+s; }
+  if(Math.abs(resto)<0.03) return String(inteiro);
+  return Number(v.toFixed(2)).toString().replace('.',',');
+}
+function formatarQtdIngrediente(ing,fator){
+  const un=String(ing.unidade||'').trim();
+  const temQtd=ing.qtdBase!==''&&ing.qtdBase!==null&&typeof ing.qtdBase!=='undefined'&&Number(ing.qtdBase)!==0;
+  if(isUnidadeAGosto(un)||!temQtd)return{texto:un,html:esc(un)};
+  const qtdCalc=Number(ing.qtdBase)*fator;
+  const gramas=calcularGramasAprox(ing.nome,qtdCalc,un);
+  const base=`${formatarNumero(qtdCalc)} ${un}`;
+  return{texto:gramas?`${base} (~${gramas} g)`:base,html:esc(base)+(gramas?` <span class="ing-grams">(~${gramas} g)</span>`:'')};
+}
+function formatarPessoas(n){const num=Number(n)||1;const txt=Number.isInteger(num)?num:formatarNumero(num);return `${txt} ${num===1?'pessoa':'pessoas'}`}
+function formatarMMSS(seg){const s=Math.max(0,Math.floor(seg));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function obterOpcoesEtapas(valorAtual){
+  const base=(Array.isArray(parametros.etapasPreparo)&&parametros.etapasPreparo.length)?parametros.etapasPreparo:['GERAL','MASSA','RECHEIO','MOLHO','COBERTURA','MONTAGEM'];
+  const val=String(valorAtual||'GERAL').toUpperCase();
+  const lista=base.includes(val)?base:[...base,val];
+  return lista.map(pt=>`<option value="${esc(pt)}" ${pt===val?'selected':''}>${esc(pt)}</option>`).join('');
+}
+const showLoader=(s,txt)=>{const l=document.getElementById('loader');if(txt)l.innerText=txt;l.classList.toggle('hidden',!s)};
+let toastTimer=null;
+function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.innerText=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2400)}
+function desbloquearAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}
+function tocarSinoCurto(){desbloquearAudio();if(!audioCtx)return;const agora=audioCtx.currentTime;[880,1108.73,1318.51].forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,agora+idx*0.14);gain.gain.setValueAtTime(0.001,agora+idx*0.14);gain.gain.exponentialRampToValueAtTime(0.32,agora+idx*0.14+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,agora+idx*0.14+0.75);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(agora+idx*0.14);osc.stop(agora+idx*0.14+0.8)})}
+async function apiGet(action,params={}){const url=new URL(API_URL);url.searchParams.set('action',action);Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));const r=await fetch(url.toString());return r.json()}
+async function apiPost(action,payload={}){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload})});return r.json()}
 
-    function calcularGramasAprox(nome, qtd, unidade) {
-      const n = Number(qtd);
-      if (!n || isNaN(n)) return null;
-      const un = normalizarTexto(unidade).trim();
-      let tipoUn = null;
-      if (un.includes('xic')) tipoUn = 'xic';
-      else if (un.includes('sopa') || un === 'cs') tipoUn = 'cs';
-      else if (un.includes('cha') || un === 'cc') tipoUn = 'cc';
-      if (!tipoUn) return null;
-
-      const nomeNorm = normalizarTexto(nome);
-      const match = DENSIDADE_SECOS.find(d => d.keys.some(k => nomeNorm.includes(normalizarTexto(k))));
-      if (!match) return null;
-
-      const g = Math.round(n * match[tipoUn]);
-      return g > 0 ? g : null;
-    }
-
-    // Formatação única para tela, lista de compras e imagem (nunca mostra "0 a gosto")
-    function formatarQtdIngrediente(ing, fator) {
-      const un = String(ing.unidade || '').trim();
-      const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0;
-
-      if (isUnidadeAGosto(un) || !temQtd) {
-        return { texto: un, html: un };
-      }
-
-      const qtdCalc = Number(ing.qtdBase) * fator;
-      const gramasAprox = calcularGramasAprox(ing.nome, qtdCalc, un);
-      const base = `${formatarNumero(qtdCalc)} ${un}`;
-      return {
-        texto: gramasAprox ? `${base} (~${gramasAprox} g)` : base,
-        html: gramasAprox ? `${base} <span class="ing-grams">(~${gramasAprox} g)</span>` : base
-      };
-    }
-
-    function obterOpcoesEtapas(valorAtual) {
-      const base = (Array.isArray(parametros.etapasPreparo) && parametros.etapasPreparo.length)
-        ? parametros.etapasPreparo
-        : ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM'];
-      const val = String(valorAtual || 'GERAL').toUpperCase();
-      const lista = base.includes(val) ? base : [...base, val];
-      return lista.map(pt => `<option value="${pt}" ${pt === val ? 'selected' : ''}>${pt}</option>`).join('');
-    }
-
-    let catalogo = [];
-    let categoriaAtiva = 'TODAS';
-    let receitaAtual = null;
-    let porcoesAtuais = 1;
-
-    let timerInt = null;
-    let timerSeg = 10 * 60;
-    const stepTimers = {};
-    let audioCtx = null;
-
-    let cropImg = null;
-    let cropOffsetX = 0, cropOffsetY = 0;
-    let isDragging = false, lastX = 0, lastY = 0;
-    let fotoModificada = false;
-
-    const showLoader = (s, txt) => {
-      const l = document.getElementById('loader');
-      if (txt) l.innerText = txt;
-      l.classList.toggle('hidden', !s);
+function aplicarDados(res){
+  receitas=res.receitas||[];
+  if(res.parametros){
+    parametros={
+      categorias:res.parametros.categorias||parametros.categorias,
+      tipos:res.parametros.tipos||parametros.tipos,
+      unidades:res.parametros.unidades||parametros.unidades,
+      etapasPreparo:(Array.isArray(res.parametros.etapasPreparo)&&res.parametros.etapasPreparo.length)?res.parametros.etapasPreparo:parametros.etapasPreparo
     };
+    if(!parametros.categorias.includes('PRATO PRINCIPAL'))parametros.categorias.unshift('PRATO PRINCIPAL');
+  }
+  catalogo=res.catalogo||res.catalogoIngredientes||catalogo;
+}
+async function carregarTudo(mostrarLoader=true){
+  let temCache=false;
+  try{const c=localStorage.getItem(CACHE_KEY);if(c){aplicarDados(JSON.parse(c));temCache=true;renderVitrine()}}catch(e){}
+  if(mostrarLoader&&!temCache)showLoader(true,'Carregando receitas…');
+  try{
+    const res=await apiGet('getDadosIniciais');
+    if(res&&res.error)throw new Error(res.error);
+    aplicarDados(res);
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify(res))}catch(e){}
+    renderVitrine();
+  }catch(e){
+    if(!temCache)toast('Erro ao carregar: '+e.message);
+    else toast('Sem conexão — mostrando as receitas salvas no aparelho.');
+  }finally{showLoader(false)}
+}
+function irPara(view){
+  ['homeView','detailView','cozinhaView','cadastroView','preferenciasView'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==view+'View'));
+  document.getElementById('bottomBar').classList.toggle('hidden',view!=='home');
+  document.body.classList.toggle('com-barra',view==='home');
+  if(view==='home'||view==='detail'||view==='cozinha')aplicarWakeLock();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+/* Wake Lock — padrão ligado */
+async function aplicarWakeLock(){
+  const t1=document.getElementById('wakeToggle'),t2=document.getElementById('wakeToggleCook');
+  if(t1)t1.checked=wakePref; if(t2)t2.checked=wakePref;
+  const note=document.getElementById('wakeNote');
+  if(!('wakeLock' in navigator)){if(note)note.innerText='Este navegador não suporta manter a tela acesa.';return}
+  try{
+    if(wakePref&&document.visibilityState==='visible'&&!wakeLockObj){
+      wakeLockObj=await navigator.wakeLock.request('screen');
+      wakeLockObj.addEventListener('release',()=>{wakeLockObj=null});
+    }else if(!wakePref&&wakeLockObj){await wakeLockObj.release();wakeLockObj=null}
+  }catch(e){/* sem permissão agora; tenta de novo ao voltar */}
+}
+function alternarWakeLock(ligado){wakePref=!!ligado;localStorage.setItem(WAKE_KEY,wakePref?'1':'0');aplicarWakeLock();toast(wakePref?'☀️ Tela sempre acesa: ligada':'Tela sempre acesa: desligada')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aplicarWakeLock()});
 
-    function desbloquearAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
+/* Vitrine */
+function setModoVitrine(modo){modoVitrine=modo;localStorage.setItem(VIEW_KEY,modo);renderVitrine()}
+function alternarBusca(){
+  const ex=document.getElementById('searchExpand');
+  const abrir=ex.classList.contains('hidden');
+  ex.classList.toggle('hidden',!abrir);
+  document.getElementById('barBuscar').classList.toggle('active',abrir||!!document.getElementById('buscaInput').value);
+  if(abrir)setTimeout(()=>document.getElementById('buscaInput').focus(),60);
+}
+function fecharBusca(){document.getElementById('searchExpand').classList.add('hidden');document.getElementById('barBuscar').classList.toggle('active',!!document.getElementById('buscaInput').value)}
+function limparBusca(){document.getElementById('buscaInput').value='';renderVitrine()}
+function limparFiltros(){categoriaAtiva='TODAS';document.getElementById('buscaInput').value='';renderVitrine()}
+function abrirFolhaCategorias(){
+  const cats=['TODAS',...(parametros.categorias||[])];
+  document.getElementById('catGrid').innerHTML=cats.map(c=>{
+    const n=c==='TODAS'?receitas.length:receitas.filter(r=>String(r.categoria).toUpperCase()===c.toUpperCase()).length;
+    const label=c==='TODAS'?'Todas':c.charAt(0)+c.slice(1).toLowerCase();
+    return `<button class="cat-option ${c===categoriaAtiva?'active':''}" data-cat="${esc(c)}">${esc(label)}<small>${n} ${n===1?'receita':'receitas'}</small></button>`;
+  }).join('');
+  document.querySelectorAll('.cat-option').forEach(b=>b.onclick=()=>{categoriaAtiva=b.dataset.cat;fecharFolhaCategorias();renderVitrine()});
+  document.getElementById('sheetBack').classList.remove('hidden');
+}
+function fecharFolhaCategorias(){document.getElementById('sheetBack').classList.add('hidden')}
+function renderVitrine(){
+  const q=normalizarTexto((document.getElementById('buscaInput').value||'').trim());
+  const filtradas=receitas.filter(r=>{
+    const okCat=categoriaAtiva==='TODAS'||String(r.categoria).toUpperCase()===categoriaAtiva.toUpperCase();
+    if(!q)return okCat;
+    return okCat&&(normalizarTexto(r.nome).includes(q)||(r.ingredientes||[]).some(ing=>normalizarTexto(ing.nome).includes(q)));
+  }).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'}));
+  document.getElementById('contagemReceitas').innerText=filtradas.length===receitas.length?`${receitas.length} ${receitas.length===1?'receita':'receitas'}`:`${filtradas.length} de ${receitas.length} receitas`;
+  document.getElementById('btnGrade').classList.toggle('active',modoVitrine==='grade');
+  document.getElementById('btnLista').classList.toggle('active',modoVitrine==='lista');
+  document.getElementById('barCategoriaLabel').innerText=categoriaAtiva==='TODAS'?'Todas':categoriaAtiva.charAt(0)+categoriaAtiva.slice(1).toLowerCase();
+  document.getElementById('barCategoria').classList.toggle('active',categoriaAtiva!=='TODAS');
+  document.getElementById('barBuscar').classList.toggle('active',!!q||!document.getElementById('searchExpand').classList.contains('hidden'));
+  const tags=[];
+  if(categoriaAtiva!=='TODAS')tags.push(`<span class="filter-tag">🏷️ ${esc(categoriaAtiva.charAt(0)+categoriaAtiva.slice(1).toLowerCase())}<button onclick="categoriaAtiva='TODAS';renderVitrine()" title="Limpar categoria">×</button></span>`);
+  if(q)tags.push(`<span class="filter-tag">🔍 busca: ${esc(document.getElementById('buscaInput').value.trim())}<button onclick="limparBusca()" title="Limpar busca">×</button></span>`);
+  document.getElementById('filterTags').innerHTML=tags.join('');
+  const grid=document.getElementById('showcaseGrid');
+  grid.className='grid'+(modoVitrine==='lista'?' lista':'');
+  if(!filtradas.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Nenhuma receita encontrada.<br><br><button class="btn-secondary" onclick="limparFiltros()">Limpar busca e filtro</button></div>`;return}
+  grid.innerHTML=filtradas.map(rec=>`
+    <div class="recipe-card" data-id="${esc(rec.id)}">
+      ${rec.fotoUrl?`<img src="${esc(rec.fotoUrl)}" alt="${esc(rec.nome)}" loading="lazy">`:`<div class="no-photo"><span style="font-size:34px">🍽️</span><span style="font-size:12px;opacity:.85">Sem foto</span></div>`}
+      <span class="cat-pill">${esc(rec.categoria)}</span>
+      ${rec.tempo?`<span class="time-pill">⏱ ${esc(rec.tempo)}</span>`:''}
+      <div class="recipe-banner"><h2 class="recipe-title">${esc(rec.nome)}</h2>
+      <div class="recipe-sub">🍽 ${esc(rec.rendimentoDesc||'')} • ${esc(formatarPessoas(rec.porcoesBase))}</div></div>
+    </div>`).join('');
+  grid.querySelectorAll('.recipe-card').forEach(c=>c.onclick=()=>abrirDetalhes(c.dataset.id));
+}
 
-    function tocarSinoCurto() {
-      desbloquearAudio();
-      if (!audioCtx) return;
-      const agora = audioCtx.currentTime;
-      [880, 1108.73, 1318.51].forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, agora + idx * 0.14);
-        gain.gain.setValueAtTime(0.001, agora + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.32, agora + idx * 0.14 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, agora + idx * 0.14 + 0.75);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(agora + idx * 0.14);
-        osc.stop(agora + idx * 0.14 + 0.8);
+/* Detalhe */
+function temMultiEtapas(rec){
+  if(!rec)return false;
+  const p=[...(rec.ingredientes||[]).map(i=>(i.parte||'GERAL').toUpperCase()),...(rec.passos||[]).map(p=>(p.parte||'GERAL').toUpperCase())].filter(p=>p!=='GERAL');
+  return new Set(p).size>0;
+}
+function abrirDetalhes(id){
+  receitaAtual=receitas.find(r=>String(r.id)===String(id));
+  if(!receitaAtual)return;
+  porcoesAtuais=Number(receitaAtual.porcoesBase)||1;
+  cookDone=new Set();
+  const img=document.getElementById('detailFoto'),noPh=document.getElementById('detailNoPhoto');
+  if(receitaAtual.fotoUrl){img.src=receitaAtual.fotoUrl;img.style.display='block';noPh.style.display='none'}
+  else{img.style.display='none';noPh.style.display='flex'}
+  document.getElementById('detailNome').innerText=receitaAtual.nome;
+  document.getElementById('detailCatPill').innerText=receitaAtual.categoria||'';
+  document.getElementById('detailTimePill').innerText=receitaAtual.tempo?'⏱ '+receitaAtual.tempo:'';
+  document.getElementById('detailTimePill').style.display=receitaAtual.tempo?'':'none';
+  document.getElementById('detailSub').innerText=`🍽 ${receitaAtual.rendimentoDesc||''} • Serve ${formatarPessoas(receitaAtual.porcoesBase)}`;
+  document.getElementById('detailRendDesc').innerText=receitaAtual.rendimentoDesc||'';
+  const obsCard=document.getElementById('obsCard');
+  if(receitaAtual.observacoes&&String(receitaAtual.observacoes).trim()){document.getElementById('detailObs').innerText=receitaAtual.observacoes;obsCard.classList.remove('hidden')}
+  else obsCard.classList.add('hidden');
+  document.getElementById('comprasBody').classList.add('hidden');
+  document.getElementById('comprasSeta').innerText='▸';
+  pararTodosTimers();
+  recalcular();renderPassosDetalhe();
+  irPara('detail');
+}
+function fatorAtual(){return porcoesAtuais/(Number(receitaAtual.porcoesBase)||1)}
+function alterarPorcoes(delta){porcoesAtuais=Math.max(1,Math.round(porcoesAtuais)+delta);recalcular()}
+function setFator(f){porcoesAtuais=(Number(receitaAtual.porcoesBase)||1)*f;recalcular()}
+function chaveCheck(idx){return String(receitaAtual.id)+'|'+idx}
+function recalcular(){
+  if(!receitaAtual)return;
+  document.getElementById('porcoesVal').innerText=formatarPessoas(porcoesAtuais);
+  const fator=fatorAtual();
+  document.querySelectorAll('.fator-row button').forEach(b=>b.classList.toggle('active',Math.abs(Number(b.dataset.fator)-fator)<0.01));
+  const usarEtapas=temMultiEtapas(receitaAtual);
+  const partes={};
+  (receitaAtual.ingredientes||[]).forEach((ing,idx)=>{const p=usarEtapas?(ing.parte||'GERAL').toUpperCase():'GERAL';(partes[p]=partes[p]||[]).push({...ing,_idx:idx})});
+  const container=document.getElementById('ingredientesContainer');container.innerHTML='';
+  Object.keys(partes).forEach(nomeParte=>{
+    const wrap=document.createElement('div');wrap.className=usarEtapas?'parte-box':'';
+    if(usarEtapas){const badge=document.createElement('div');badge.className='parte-badge';badge.innerText=nomeParte;wrap.appendChild(badge)}
+    const grupos={};
+    partes[nomeParte].forEach(ing=>{const g=(ing.grupo||ing.classe||'GERAL').toUpperCase();(grupos[g]=grupos[g]||[]).push(ing)});
+    Object.keys(grupos).forEach(nomeGrupo=>{
+      const gt=document.createElement('div');gt.className='grupo-title';gt.innerText=nomeGrupo;wrap.appendChild(gt);
+      grupos[nomeGrupo].forEach(ing=>{
+        const item=document.createElement('div');
+        item.className='ing-item'+(checks[chaveCheck(ing._idx)]?' checked':'');
+        item.innerHTML=`<div class="check"></div><div class="ing-name">${esc(ing.nome)}</div><div class="ing-qty">${formatarQtdIngrediente(ing,fator).html}</div>`;
+        item.onclick=()=>{const k=chaveCheck(ing._idx);checks[k]=!checks[k];if(!checks[k])delete checks[k];try{localStorage.setItem(CHECK_KEY,JSON.stringify(checks))}catch(e){}item.classList.toggle('checked',!!checks[k])};
+        wrap.appendChild(item);
       });
+    });
+    container.appendChild(wrap);
+  });
+  atualizarListaCompras(fator);
+}
+function extrairMinutosPasso(p){
+  if(p.timerMin&&Number(p.timerMin)>0)return Number(p.timerMin);
+  const m=String(p.instrucao||'').match(/(\d+)\s*(min|minuto|minutos)\b/i);
+  return m?Number(m[1]):0;
+}
+function pararTodosTimers(){Object.keys(stepTimers).forEach(k=>{if(stepTimers[k].interval)clearInterval(stepTimers[k].interval);delete stepTimers[k]})}
+function timerHtml(tid,min){
+  return `<div id="st-card-${tid}" class="timer-card"><span>⏱️ <span id="st-disp-${tid}" class="timer-disp">${formatarMMSS(min*60)}</span></span>
+  <span style="display:flex;gap:6px"><button type="button" id="st-btn-${tid}" class="btn-mini btn-mini-start" onclick="toggleStepTimer('${tid}',${min})">Iniciar</button>
+  <button type="button" class="btn-mini btn-mini-reset" onclick="resetStepTimer('${tid}',${min})">Zerar</button></span></div>`;
+}
+function toggleStepTimer(tid,min){
+  desbloquearAudio();
+  if(!stepTimers[tid])stepTimers[tid]={total:min*60,left:min*60,interval:null,running:false};
+  const st=stepTimers[tid],card=document.getElementById('st-card-'+tid),btn=document.getElementById('st-btn-'+tid),disp=document.getElementById('st-disp-'+tid);
+  if(card)card.classList.remove('done');
+  if(st.running){clearInterval(st.interval);st.running=false;if(btn){btn.innerText='Retomar';btn.className='btn-mini btn-mini-start'}return}
+  if(st.left<=0)st.left=st.total;
+  st.running=true;if(btn){btn.innerText='Pausar';btn.className='btn-mini btn-mini-pause'}
+  st.interval=setInterval(()=>{
+    st.left--;const d=document.getElementById('st-disp-'+tid);if(d)d.innerText=formatarMMSS(st.left);
+    if(st.left<=0){
+      clearInterval(st.interval);st.running=false;
+      const b=document.getElementById('st-btn-'+tid),c=document.getElementById('st-card-'+tid);
+      if(b){b.innerText='Iniciar';b.className='btn-mini btn-mini-start'}
+      if(c)c.classList.add('done');
+      tocarSinoCurto();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+      const idx=Number(String(tid).replace(/^[a-z]+/,''));
+      if(!isNaN(idx)&&receitaAtual){cookDone.add(idx);atualizarProgressoCozinha();const el=document.getElementById('cook-step-'+idx);if(el)el.classList.add('done');toast('⏰ Tempo cumprido — etapa concluída!')}
     }
-
-    function formatarPessoas(n) {
-      const num = Number(n) || 1;
-      return `${num} ${num === 1 ? 'pessoa' : 'pessoas'}`;
-    }
-
-    function formatarNumero(v) {
-      if (isNaN(v)) return '';
-      return Number(v.toFixed(2)).toString().replace('.', ',');
-    }
-
-    function formatarMMSS(seg) {
-      const s = Math.max(0, Math.floor(seg));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
-
-    async function apiGet(action, params = {}) {
-      const url = new URL(API_URL);
-      url.searchParams.set('action', action);
-      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-      const r = await fetch(url.toString());
-      return r.json();
-    }
-
-    async function apiPost(action, payload = {}) {
-      const r = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload })
-      });
-      return r.json();
-    }
-
-    async function carregarTudo() {
-      showLoader(true, 'Carregando receitas...');
-      try {
-        const res = await apiGet('getDadosIniciais');
-        receitas = res.receitas || [];
-        if (res.parametros) {
-          parametros = {
-            categorias: res.parametros.categorias || ['PRATO PRINCIPAL', 'MASSAS', 'BOLOS', 'PÃES'],
-            tipos: res.parametros.tipos || ['LÍQUIDOS', 'SECOS', 'BASE CREMOSA', 'INCLUSÕES', 'TEMPEROS'],
-            unidades: res.parametros.unidades || ['g', 'kg', 'ml', 'L', 'un', 'xícara', 'colheres de sopa', 'colheres de chá', 'a gosto'],
-            etapasPreparo: (Array.isArray(res.parametros.etapasPreparo) && res.parametros.etapasPreparo.length)
-              ? res.parametros.etapasPreparo
-              : ['GERAL', 'MASSA', 'RECHEIO', 'MOLHO', 'COBERTURA', 'MONTAGEM']
-          };
-          if (!parametros.categorias.includes('PRATO PRINCIPAL')) {
-            parametros.categorias.unshift('PRATO PRINCIPAL');
-          }
-        }
-        if (res.catalogo) catalogo = res.catalogo;
-        renderChips();
-        renderVitrine();
-      } catch (e) {
-        alert('Erro ao carregar dados: ' + e.message);
-      } finally {
-        showLoader(false);
-      }
-    }
-
-    function irPara(view) {
-      ['homeView', 'detailView', 'cadastroView', 'parametrosView'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== view + 'View');
-      });
-      if (view !== 'detail') pararTodosTimersEtapa();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderChips() {
-      const cats = ['TODAS', ...(parametros.categorias || [])];
-      document.getElementById('chipsRow').innerHTML = cats.map(c =>
-        `<button class="chip ${c === categoriaAtiva ? 'active' : ''}" onclick="filtrarCat('${c}')">${c}</button>`
-      ).join('');
-    }
-
-    function filtrarCat(c) {
-      categoriaAtiva = c;
-      renderChips();
-      renderVitrine();
-    }
-
-    function renderVitrine() {
-      const q = normalizarTexto((document.getElementById('buscaInput').value || '').trim());
-      const filtradas = receitas
-        .filter(r => {
-          const okCat = categoriaAtiva === 'TODAS' || r.categoria.toUpperCase() === categoriaAtiva.toUpperCase();
-          if (!q) return okCat;
-          const bateNome = normalizarTexto(r.nome).includes(q);
-          const bateIngrediente = (r.ingredientes || []).some(ing => normalizarTexto(ing.nome).includes(q));
-          return okCat && (bateNome || bateIngrediente);
-        })
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
-
-      const grid = document.getElementById('showcaseGrid');
-      if (!filtradas.length) {
-        grid.innerHTML = `<div style="text-align:center; padding:36px 12px; color:var(--muted);">Nenhuma receita encontrada.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtradas.map(rec => `
-        <div class="showcase-card" onclick="abrirDetalhes('${rec.id}')">
-          ${rec.fotoUrl
-            ? `<img src="${rec.fotoUrl}" alt="${rec.nome}" loading="lazy">`
-            : `<div class="showcase-placeholder"><span style="font-size:34px;">🍽️</span><span style="font-size:12px;opacity:0.8;">Sem foto</span></div>`}
-          <span class="showcase-cat-pill">${rec.categoria}</span>
-          ${rec.tempo ? `<span class="showcase-time-pill">⏱ ${rec.tempo}</span>` : ''}
-          <div class="showcase-banner">
-            <h2 class="showcase-title">${rec.nome}</h2>
-            <div class="showcase-sub">🍽 ${rec.rendimentoDesc} • ${formatarPessoas(rec.porcoesBase)}</div>
-          </div>
+  },1000);
+}
+function resetStepTimer(tid,min){
+  if(stepTimers[tid]&&stepTimers[tid].interval)clearInterval(stepTimers[tid].interval);
+  stepTimers[tid]={total:min*60,left:min*60,interval:null,running:false};
+  const disp=document.getElementById('st-disp-'+tid),btn=document.getElementById('st-btn-'+tid),card=document.getElementById('st-card-'+tid);
+  if(disp)disp.innerText=formatarMMSS(min*60);
+  if(btn){btn.innerText='Iniciar';btn.className='btn-mini btn-mini-start'}
+  if(card)card.classList.remove('done');
+}
+function agruparPassos(){
+  const usarEtapas=temMultiEtapas(receitaAtual);const partes={};
+  (receitaAtual.passos||[]).forEach((p,idx)=>{const pt=usarEtapas?(p.parte||'GERAL').toUpperCase():'GERAL';(partes[pt]=partes[pt]||[]).push({...p,_idx:idx})});
+  return{partes,usarEtapas};
+}
+function renderPassosDetalhe(){
+  const{partes,usarEtapas}=agruparPassos();
+  document.getElementById('passosContainer').innerHTML=Object.keys(partes).map(nomeParte=>`
+    <div class="${usarEtapas?'parte-box parte-box-prep':''}">
+      ${usarEtapas?`<div class="parte-badge parte-badge-prep">${esc(nomeParte)}</div>`:''}
+      ${partes[nomeParte].map(p=>{const min=extrairMinutosPasso(p);return `
+        <div class="passo-item"><div class="passo-num">${esc(p.passo??p._idx+1)}</div>
+        <div class="passo-body"><div class="passo-txt">${esc(p.instrucao)}</div>${min>0?timerHtml('d'+p._idx,min):''}</div></div>`}).join('')}
+    </div>`).join('')||'<p class="note">Sem passos cadastrados.</p>';
+}
+/* Modo Cozinha claro, estilo Mobilidade */
+function abrirModoCozinha(){
+  document.getElementById('cozinhaTitulo').innerText=receitaAtual.nome;
+  renderCozinha();irPara('cozinha');
+}
+function renderCozinha(){
+  const{partes,usarEtapas}=agruparPassos();
+  document.getElementById('cozinhaPassos').innerHTML=Object.keys(partes).map(nomeParte=>`
+    ${usarEtapas?`<div class="parte-badge parte-badge-prep" style="margin-top:16px">${esc(nomeParte)}</div>`:''}
+    ${partes[nomeParte].map(p=>{const min=extrairMinutosPasso(p);const done=cookDone.has(p._idx);return `
+      <div class="cook-step ${done?'done':''}" id="cook-step-${p._idx}">
+        <button class="done-btn" onclick="alternarPassoCozinha(${p._idx})" title="Marcar como concluída">${done?'✓':''}</button>
+        <div class="passo-body">
+          <div class="note" style="margin:0 0 2px;font-weight:900;color:var(--prep-text)">PASSO ${esc(p.passo??p._idx+1)}</div>
+          <div class="passo-txt" style="font-size:16.5px">${esc(p.instrucao)}</div>
+          ${min>0?timerHtml('c'+p._idx,min):''}
         </div>
-      `).join('');
-    }
+      </div>`}).join('')}`).join('');
+  atualizarProgressoCozinha();
+}
+function alternarPassoCozinha(idx){
+  if(cookDone.has(idx))cookDone.delete(idx);else cookDone.add(idx);
+  const el=document.getElementById('cook-step-'+idx);
+  if(el){el.classList.toggle('done',cookDone.has(idx));el.querySelector('.done-btn').innerText=cookDone.has(idx)?'✓':''}
+  atualizarProgressoCozinha();
+}
+function atualizarProgressoCozinha(){
+  const total=(receitaAtual&&receitaAtual.passos?receitaAtual.passos.length:0);
+  const feitos=[...cookDone].filter(i=>i<total).length;
+  const pct=total?Math.round(feitos/total*100):0;
+  const t=document.getElementById('progressoTexto'),p=document.getElementById('progressoPct'),f=document.getElementById('progressoFill');
+  if(t)t.innerText=total?`${feitos} de ${total} etapas concluídas`:'Sem etapas';
+  if(p)p.innerText=pct+'%'; if(f)f.style.width=pct+'%';
+  const fim=document.getElementById('cozinhaFim');
+  if(fim)fim.classList.toggle('hidden',!(total&&feitos===total));
+}
+function reiniciarCozinha(){cookDone=new Set();pararTodosTimers();renderCozinha();window.scrollTo({top:0,behavior:'smooth'})}
+/* Compras */
+function atualizarListaCompras(fator){
+  const consolidado=new Map();
+  (receitaAtual.ingredientes||[]).forEach(ing=>{
+    const nome=String(ing.nome||'').trim();if(!nome)return;
+    const un=String(ing.unidade||'').trim();
+    const chave=nome.toLowerCase()+'||'+un.toLowerCase();
+    const temQtd=ing.qtdBase!==''&&ing.qtdBase!==null&&typeof ing.qtdBase!=='undefined'&&Number(ing.qtdBase)!==0&&!isUnidadeAGosto(un);
+    if(!consolidado.has(chave))consolidado.set(chave,{nome,unidade:un,qtdBase:temQtd?Number(ing.qtdBase):''});
+    else if(temQtd){const a=consolidado.get(chave);a.qtdBase=(Number(a.qtdBase)||0)+Number(ing.qtdBase)}
+  });
+  const linhas=[`🛒 *Lista de Compras*`,`🍽️ ${receitaAtual.nome}`,`👥 ${formatarPessoas(porcoesAtuais)}`,''];
+  consolidado.forEach(item=>{const q=formatarQtdIngrediente(item,fator);linhas.push(`▫️ ${item.nome}${q.texto?' — '+q.texto:''}`)});
+  linhas.push('','👨‍🍳 Caderno de Família');
+  document.getElementById('comprasTexto').value=linhas.join('\n');
+}
+function alternarCompras(){
+  const body=document.getElementById('comprasBody');
+  const abrir=body.classList.contains('hidden');
+  body.classList.toggle('hidden',!abrir);
+  document.getElementById('comprasSeta').innerText=abrir?'▾':'▸';
+  document.getElementById('comprasToggle').style.borderRadius=abrir?'16px 16px 0 0':'16px';
+}
+async function copiarListaCompras(){
+  const txt=document.getElementById('comprasTexto').value,btn=document.getElementById('btnCopiarLista');
+  try{await navigator.clipboard.writeText(txt)}catch(e){const el=document.getElementById('comprasTexto');el.select();document.execCommand('copy')}
+  const prev=btn.innerText;btn.innerText='✓ Copiado';setTimeout(()=>btn.innerText=prev,1600);
+}
+function enviarListaWhatsApp(){window.open('https://wa.me/?text='+encodeURIComponent(document.getElementById('comprasTexto').value),'_blank')}
 
-    function abrirDetalhes(id) {
-      receitaAtual = receitas.find(r => String(r.id) === String(id));
-      if (!receitaAtual) return;
-
-      porcoesAtuais = Number(receitaAtual.porcoesBase) || 1;
-      const img = document.getElementById('detailFoto');
-      const noPh = document.getElementById('detailNoPhoto');
-      if (receitaAtual.fotoUrl) {
-        img.src = receitaAtual.fotoUrl;
-        img.style.display = 'block';
-        noPh.style.display = 'none';
-      } else {
-        img.style.display = 'none';
-        noPh.style.display = 'flex';
-      }
-
-      document.getElementById('detailNome').innerText = receitaAtual.nome;
-      document.getElementById('detailCatPill').innerText = receitaAtual.categoria;
-      document.getElementById('detailTimePill').innerText = receitaAtual.tempo ? '⏱ ' + receitaAtual.tempo : '';
-      document.getElementById('detailSub').innerText = `🍽 ${receitaAtual.rendimentoDesc} • Serve ${formatarPessoas(receitaAtual.porcoesBase)}`;
-      document.getElementById('detailRendDesc').innerText = receitaAtual.rendimentoDesc || '';
-
-      const obsCard = document.getElementById('obsCard');
-      if (receitaAtual.observacoes && receitaAtual.observacoes.trim()) {
-        document.getElementById('detailObs').innerText = receitaAtual.observacoes;
-        obsCard.classList.remove('hidden');
-      } else {
-        obsCard.classList.add('hidden');
-      }
-
-      recalcular();
-      renderPassos();
-      resetTimer();
-      irPara('detail');
-    }
-
-    function alterarPorcoes(delta) {
-      porcoesAtuais = Math.max(1, porcoesAtuais + delta);
-      recalcular();
-    }
-
-    function temMultiEtapas(rec) {
-      if (!rec) return false;
-      const partesIng = (rec.ingredientes || []).map(i => (i.parte || 'GERAL').toUpperCase()).filter(p => p !== 'GERAL');
-      const partesPassos = (rec.passos || []).map(p => (p.parte || 'GERAL').toUpperCase()).filter(p => p !== 'GERAL');
-      return new Set([...partesIng, ...partesPassos]).size > 0;
-    }
-
-    function recalcular() {
-      if (!receitaAtual) return;
-      document.getElementById('porcoesVal').innerText = formatarPessoas(porcoesAtuais);
-      const fator = porcoesAtuais / (Number(receitaAtual.porcoesBase) || 1);
-      const usarEtapas = temMultiEtapas(receitaAtual);
-
-      const partes = {};
-      (receitaAtual.ingredientes || []).forEach(ing => {
-        const p = usarEtapas ? (ing.parte || 'GERAL').toUpperCase() : 'GERAL';
-        if (!partes[p]) partes[p] = [];
-        partes[p].push(ing);
-      });
-
-      const container = document.getElementById('ingredientesContainer');
-      container.innerHTML = '';
-
-      Object.keys(partes).forEach(nomeParte => {
-        const parteWrap = document.createElement('div');
-        parteWrap.className = usarEtapas ? 'parte-box' : '';
-        if (usarEtapas) {
-          const badge = document.createElement('div');
-          badge.className = 'parte-badge';
-          badge.innerText = nomeParte;
-          parteWrap.appendChild(badge);
-        }
-
-        const grupos = {};
-        partes[nomeParte].forEach(ing => {
-          const g = (ing.grupo || 'GERAL').toUpperCase();
-          if (!grupos[g]) grupos[g] = [];
-          grupos[g].push(ing);
-        });
-
-        Object.keys(grupos).forEach(nomeGrupo => {
-          const gTitle = document.createElement('div');
-          gTitle.className = 'grupo-title';
-          gTitle.innerText = nomeGrupo;
-          parteWrap.appendChild(gTitle);
-
-          grupos[nomeGrupo].forEach(ing => {
-            const qtdFmt = formatarQtdIngrediente(ing, fator);
-            const item = document.createElement('div');
-            item.className = 'ing-item';
-            item.onclick = () => item.classList.toggle('checked');
-            item.innerHTML = `
-              <div class="ing-check"></div>
-              <div class="ing-name">${ing.nome}</div>
-              <div class="ing-qty">${qtdFmt.html}</div>
-            `;
-            parteWrap.appendChild(item);
-          });
-        });
-
-        container.appendChild(parteWrap);
-      });
-
-      atualizarListaCompras(fator);
-    }
-
-    function extrairMinutosPasso(p) {
-      if (p.timerMin && Number(p.timerMin) > 0) return Number(p.timerMin);
-      const match = String(p.instrucao || '').match(/(\d+)\s*(min|minuto|minutos)\b/i);
-      return match ? Number(match[1]) : 0;
-    }
-
-    function pararTodosTimersEtapa() {
-      Object.keys(stepTimers).forEach(k => {
-        if (stepTimers[k].interval) clearInterval(stepTimers[k].interval);
-        delete stepTimers[k];
-      });
-    }
-
-    function toggleStepTimer(tid, min) {
-      desbloquearAudio();
-      if (!stepTimers[tid]) {
-        stepTimers[tid] = { total: min * 60, left: min * 60, interval: null, running: false };
-      }
-      const st = stepTimers[tid];
-      const card = document.getElementById(`st-card-${tid}`);
-      const btn = document.getElementById(`st-btn-${tid}`);
-      const disp = document.getElementById(`st-disp-${tid}`);
-      if (card) card.classList.remove('done-alert');
-
-      if (st.running) {
-        clearInterval(st.interval);
-        st.running = false;
-        if (btn) { btn.innerText = 'Retomar'; btn.className = 'btn-mini btn-mini-start'; }
-      } else {
-        if (st.left <= 0) st.left = st.total;
-        st.running = true;
-        if (btn) { btn.innerText = 'Pausar'; btn.className = 'btn-mini btn-mini-pause'; }
-        st.interval = setInterval(() => {
-          st.left--;
-          if (disp) disp.innerText = formatarMMSS(st.left);
-          if (st.left <= 0) {
-            clearInterval(st.interval);
-            st.running = false;
-            if (btn) { btn.innerText = 'Iniciar'; btn.className = 'btn-mini btn-mini-start'; }
-            if (card) card.classList.add('done-alert');
-            tocarSinoCurto();
-          }
-        }, 1000);
-      }
-    }
-
-    function resetStepTimer(tid, min) {
-      if (stepTimers[tid] && stepTimers[tid].interval) clearInterval(stepTimers[tid].interval);
-      stepTimers[tid] = { total: min * 60, left: min * 60, interval: null, running: false };
-      const disp = document.getElementById(`st-disp-${tid}`);
-      const btn = document.getElementById(`st-btn-${tid}`);
-      const card = document.getElementById(`st-card-${tid}`);
-      if (disp) disp.innerText = formatarMMSS(min * 60);
-      if (btn) { btn.innerText = 'Iniciar'; btn.className = 'btn-mini btn-mini-start'; }
-      if (card) card.classList.remove('done-alert');
-    }
-
-    function renderPassos() {
-      pararTodosTimersEtapa();
-      const passos = receitaAtual.passos || [];
-      const usarEtapas = temMultiEtapas(receitaAtual);
-      const partes = {};
-      passos.forEach((p, idx) => {
-        const pt = usarEtapas ? (p.parte || 'GERAL').toUpperCase() : 'GERAL';
-        if (!partes[pt]) partes[pt] = [];
-        partes[pt].push({ ...p, _tid: `p${idx}` });
-      });
-
-      document.getElementById('passosContainer').innerHTML = Object.keys(partes).map(nomeParte => `
-        <div class="${usarEtapas ? 'parte-box parte-box-prep' : ''}">
-          ${usarEtapas ? `<div class="parte-badge parte-badge-prep">${nomeParte}</div>` : ''}
-          ${partes[nomeParte].map(p => {
-            const min = extrairMinutosPasso(p);
-            const timerHtml = min > 0 ? `
-              <div id="st-card-${p._tid}" class="step-timer-card">
-                <div class="step-timer-left">
-                  <span>⏱️</span>
-                  <span id="st-disp-${p._tid}" class="step-timer-display">${formatarMMSS(min * 60)}</span>
-                </div>
-                <div class="step-timer-actions">
-                  <button type="button" id="st-btn-${p._tid}" class="btn-mini btn-mini-start" onclick="toggleStepTimer('${p._tid}', ${min})">Iniciar</button>
-                  <button type="button" class="btn-mini btn-mini-reset" onclick="resetStepTimer('${p._tid}', ${min})">Zerar</button>
-                </div>
-              </div>
-            ` : '';
-            return `
-              <div class="passo-item">
-                <div class="passo-num">${p.passo}</div>
-                <div class="passo-body">
-                  <div class="passo-txt">${p.instrucao}</div>
-                  ${timerHtml}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `).join('');
-    }
-
-    function atualizarListaCompras(fator) {
-      const consolidado = new Map();
-      (receitaAtual.ingredientes || []).forEach(ing => {
-        const nome = (ing.nome || '').trim();
-        if (!nome) return;
-        const un = (ing.unidade || '').trim();
-        const chave = `${nome.toLowerCase()}||${un.toLowerCase()}`;
-        const temQtd = ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0 && !isUnidadeAGosto(un);
-
-        if (!consolidado.has(chave)) {
-          consolidado.set(chave, { nome, unidade: un, qtdBase: temQtd ? Number(ing.qtdBase) : '' });
-        } else if (temQtd) {
-          const atual = consolidado.get(chave);
-          atual.qtdBase = (Number(atual.qtdBase) || 0) + Number(ing.qtdBase);
-        }
-      });
-
-      const linhas = [`🛒 Lista de Compras — ${receitaAtual.nome} (${formatarPessoas(porcoesAtuais)})`, ''];
-      consolidado.forEach(item => {
-        const qtdFmt = formatarQtdIngrediente(item, fator);
-        linhas.push(`• ${item.nome}${qtdFmt.texto ? ` — ${qtdFmt.texto}` : ''}`);
-      });
-
-      document.getElementById('comprasTexto').value = linhas.join('\n');
-    }
-
-    async function copiarListaCompras() {
-      const txt = document.getElementById('comprasTexto').value;
-      const btn = document.getElementById('btnCopiarLista');
-      try {
-        await navigator.clipboard.writeText(txt);
-      } catch (_) {
-        const el = document.getElementById('comprasTexto');
-        el.select();
-        document.execCommand('copy');
-      }
-      const prev = btn.innerText;
-      btn.innerText = '✓ Copiado';
-      setTimeout(() => { btn.innerText = prev; }, 1600);
-    }
-
-    // =========================================================================
-    // COMPARTILHAR RECEITA COMO IMAGEM .JPG COMPLETA (CANVAS NATIVO, SEM CORTE)
-    // =========================================================================
-    async function obterFotoDataUrlParaImagem(url) {
+async function obterFotoDataUrlParaImagem(url) {
       if (!url) return '';
       if (url.startsWith('data:image')) return url;
       try {
@@ -1444,328 +1123,299 @@
       }
     }
 
-    function updateTimerDisplay() {
-      document.getElementById('timerDisplay').innerText = formatarMMSS(timerSeg);
+    
+
+/* Cadastro */
+function editarReceitaAtual(){if(receitaAtual)abrirCadastro(receitaAtual)}
+function abrirCadastro(rec){
+  document.getElementById('cadTitle').innerText=rec?'Editar Receita':'Nova Receita';
+  document.getElementById('cadId').value=rec?rec.id:'';
+  document.getElementById('cadFotoExistente').value=rec?(rec.fotoUrl||''):'';
+  document.getElementById('cadNome').value=rec?rec.nome:'';
+  document.getElementById('cadTempo').value=rec?rec.tempo||'':'';
+  document.getElementById('cadRendDesc').value=rec?rec.rendimentoDesc||'':'';
+  document.getElementById('cadPorcoes').value=rec?rec.porcoesBase:10;
+  document.getElementById('cadObs').value=rec?rec.observacoes||'':'';
+  document.getElementById('importTexto').value='';
+  document.getElementById('cadMultiEtapas').checked=rec?temMultiEtapas(rec):false;
+  document.getElementById('cadCat').innerHTML=(parametros.categorias||[]).map(c=>`<option value="${esc(c)}" ${rec&&rec.categoria===c?'selected':''}>${esc(c)}</option>`).join('');
+  document.getElementById('catalogoDatalist').innerHTML=(catalogo||[]).map(i=>`<option value="${esc(i.nome)}"></option>`).join('');
+  document.getElementById('cadFotoInput').value='';
+  document.getElementById('cropWrapper').classList.add('hidden');
+  cropImg=null;fotoModificada=false;
+  document.getElementById('cadIngsList').innerHTML='';
+  document.getElementById('cadPassosList').innerHTML='';
+  let restaurou=false;
+  if(!rec){
+    try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+      if(d&&(d.nome||(d.ingredientes||[]).some(i=>i.nome))){
+        document.getElementById('cadNome').value=d.nome||'';document.getElementById('cadTempo').value=d.tempo||'';
+        document.getElementById('cadRendDesc').value=d.rendimentoDesc||'';document.getElementById('cadPorcoes').value=d.porcoesBase||10;
+        document.getElementById('cadObs').value=d.observacoes||'';
+        if(d.categoria)document.getElementById('cadCat').value=d.categoria;
+        document.getElementById('cadMultiEtapas').checked=!!d.multiEtapas;
+        (d.ingredientes||[]).forEach(i=>addIngRow(i));
+        (d.passos||[]).forEach(p=>addPassoRow(p.instrucao,p.parte,p.timerMin||''));
+        restaurou=true;
+      }}catch(e){}
+  }
+  if(!document.getElementById('cadIngsList').children.length){
+    if(rec&&rec.ingredientes&&rec.ingredientes.length)rec.ingredientes.forEach(i=>addIngRow(i));else addIngRow({parte:'GERAL'});
+  }
+  if(!document.getElementById('cadPassosList').children.length){
+    if(rec&&rec.passos&&rec.passos.length)rec.passos.forEach(p=>addPassoRow(p.instrucao,p.parte,p.timerMin||''));else addPassoRow('','GERAL','');
+  }
+  document.getElementById('rascunhoNote').innerText=restaurou?'↩️ Rascunho restaurado do aparelho. Salve ou cancele para descartar.':'💾 Rascunho salvo automaticamente neste aparelho enquanto você digita.';
+  alternarModoEtapas();
+  irPara('cadastro');
+}
+function cancelarCadastro(){if(!document.getElementById('cadId').value)localStorage.removeItem(DRAFT_KEY);irPara(receitaAtual?'detail':'home')}
+function alternarModoEtapas(){
+  const ativo=document.getElementById('cadMultiEtapas').checked;
+  document.querySelectorAll('.ing-edit-grid').forEach(g=>g.classList.toggle('com-etapas',ativo));
+  document.querySelectorAll('.ing-parte,.passo-parte').forEach(sel=>{sel.classList.toggle('hidden',!ativo);if(!ativo)sel.value='GERAL'});
+  salvarRascunho();
+}
+function addIngRow(ing){
+  ing=ing||{};
+  const ativo=document.getElementById('cadMultiEtapas').checked;
+  const row=document.createElement('div');row.className='ing-edit';
+  const unOpts=(parametros.unidades||[]).map(u=>`<option value="${esc(u)}" ${ing.unidade===u?'selected':''}>${esc(u)}</option>`).join('');
+  const grupoAtual=ing.grupo||ing.classe||'';
+  const grOpts=(parametros.tipos||[]).map(t=>`<option value="${esc(t)}" ${grupoAtual===t?'selected':''}>${esc(t)}</option>`).join('');
+  const qtdVal=(ing.qtdBase!==''&&ing.qtdBase!==null&&typeof ing.qtdBase!=='undefined'&&Number(ing.qtdBase)!==0)?ing.qtdBase:'';
+  row.innerHTML=`
+    <div class="ing-edit-top">
+      <input type="text" class="ing-nome" list="catalogoDatalist" placeholder="Ingrediente" value="${esc(ing.nome||'')}">
+      <button type="button" class="btn-danger" onclick="this.closest('.ing-edit').remove();salvarRascunho()">×</button>
+    </div>
+    <div class="ing-edit-grid ${ativo?'com-etapas':''}">
+      <input type="number" step="0.01" class="ing-qtd" placeholder="Qtd" value="${esc(qtdVal)}">
+      <select class="ing-un">${unOpts}</select>
+      <select class="ing-parte ${ativo?'':'hidden'}">${obterOpcoesEtapas(ing.parte||'GERAL')}</select>
+      <select class="ing-grupo">${grOpts}</select>
+    </div>`;
+  row.querySelector('.ing-nome').addEventListener('change',e=>autoPreencherIng(e.target));
+  document.getElementById('cadIngsList').appendChild(row);
+}
+function autoPreencherIng(input){
+  const val=input.value.trim().toLowerCase();
+  const found=(catalogo||[]).find(c=>String(c.nome).toLowerCase()===val);
+  if(!found)return;
+  const row=input.closest('.ing-edit');
+  if(found.unidade)row.querySelector('.ing-un').value=found.unidade;
+  const g=found.grupo||found.classe;
+  if(g)row.querySelector('.ing-grupo').value=g;
+  salvarRascunho();
+}
+/* Importar linhas: "2 xícaras de farinha", "200 g de manteiga", "3 ovos", "1/2 colher de chá de sal" */
+function parseLinhaIngrediente(linha){
+  let s=linha.trim().replace(/^[-•*▫️\s]+/,'').replace(/\s+/g,' ');
+  if(!s)return null;
+  const fracMap={'½':0.5,'⅓':1/3,'¼':0.25,'¾':0.75,'⅔':2/3};
+  let qtd='',resto=s;
+  let m=s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s+(.*)$/);
+  if(m){qtd=Number(m[1])+Number(m[2])/Number(m[3]);resto=m[4]}
+  else if(m=s.match(/^(\d+)\s*\/\s*(\d+)\s+(.*)$/)){qtd=Number(m[1])/Number(m[2]);resto=m[3]}
+  else if(m=s.match(/^(\d+(?:[.,]\d+)?)\s*([½⅓¼¾⅔])?\s*(.*)$/)){qtd=parseFloat(m[1].replace(',','.'))+(m[2]?fracMap[m[2]]:0);resto=m[3]}
+  else if(m=s.match(/^([½⅓¼¾⅔])\s*(.*)$/)){qtd=fracMap[m[1]];resto=m[2]}
+  const unidadesOrdenadas=[...(parametros.unidades||[]),'xícaras','xícara','colheres de sopa','colher de sopa','colheres de chá','colher de chá','colheres de sobremesa','colher de sobremesa','gramas','quilos','litros','unidades','unidade','pitadas','pitada','dentes','dente','latas','lata','pacotes','pacote','caixas','caixa']
+    .filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>b.length-a.length);
+  let unidade='';
+  const restoNorm=normalizarTexto(resto);
+  for(const u of unidadesOrdenadas){
+    const un=normalizarTexto(u);
+    if(restoNorm===un||restoNorm.startsWith(un+' ')||restoNorm.startsWith(un+' de ')){
+      const canon={'xicara':'xícaras','colher de sopa':'colheres de sopa','colher de cha':'colheres de chá','colher de sobremesa':'colheres de sobremesa','gramas':'g','quilos':'kg','litros':'L','unidades':'un','unidade':'un','pitadas':'pitada','dentes':'un','dente':'un','latas':'un','lata':'un','pacotes':'un','pacote':'un','caixas':'un','caixa':'un'};
+      unidade=(parametros.unidades||[]).find(p=>normalizarTexto(p)===un)||canon[un]||u;
+      resto=resto.slice(u.length).trim().replace(/^de\s+/i,'');
+      break;
     }
-    function ajustarTimerGeral(deltaMin) {
-      if (timerInt) { clearInterval(timerInt); timerInt = null; document.getElementById('timerBtn').innerText = 'Iniciar'; }
-      timerSeg = Math.max(60, timerSeg + deltaMin * 60);
-      updateTimerDisplay();
-    }
-    function toggleTimer() {
-      desbloquearAudio();
-      const btn = document.getElementById('timerBtn');
-      if (timerInt) { clearInterval(timerInt); timerInt = null; btn.innerText = 'Retomar'; return; }
-      if (timerSeg <= 0) timerSeg = 60;
-      btn.innerText = 'Pausar';
-      timerInt = setInterval(() => {
-        timerSeg--;
-        updateTimerDisplay();
-        if (timerSeg <= 0) {
-          clearInterval(timerInt); timerInt = null; btn.innerText = 'Iniciar';
-          tocarSinoCurto();
-        }
-      }, 1000);
-    }
-    function resetTimer() {
-      if (timerInt) { clearInterval(timerInt); timerInt = null; }
-      timerSeg = 10 * 60;
-      updateTimerDisplay();
-      document.getElementById('timerBtn').innerText = 'Iniciar';
-    }
-
-    function editarReceitaAtual() { if (receitaAtual) abrirCadastro(receitaAtual); }
-
-    function abrirCadastro(rec) {
-      document.getElementById('cadTitle').innerText = rec ? 'Editar Receita' : 'Nova Receita';
-      document.getElementById('cadId').value = rec ? rec.id : '';
-      document.getElementById('cadFotoExistente').value = rec ? (rec.fotoUrl || '') : '';
-      document.getElementById('cadNome').value = rec ? rec.nome : '';
-      document.getElementById('cadTempo').value = rec ? rec.tempo : '';
-      document.getElementById('cadRendDesc').value = rec ? rec.rendimentoDesc : '';
-      document.getElementById('cadPorcoes').value = rec ? rec.porcoesBase : 10;
-      document.getElementById('cadObs').value = rec ? rec.observacoes : '';
-
-      const multi = rec ? temMultiEtapas(rec) : false;
-      document.getElementById('cadMultiEtapas').checked = multi;
-
-      document.getElementById('cadCat').innerHTML = (parametros.categorias || []).map(c =>
-        `<option value="${c}" ${rec && rec.categoria === c ? 'selected' : ''}>${c}</option>`
-      ).join('');
-
-      document.getElementById('catalogoDatalist').innerHTML = (catalogo || []).map(i =>
-        `<option value="${i.nome}"></option>`
-      ).join('');
-
-      document.getElementById('cadFotoInput').value = '';
-      document.getElementById('cropWrapper').classList.add('hidden');
-      cropImg = null; fotoModificada = false;
-
-      const ingsList = document.getElementById('cadIngsList');
-      ingsList.innerHTML = '';
-      if (rec && rec.ingredientes && rec.ingredientes.length) {
-        rec.ingredientes.forEach(i => addIngRow(i));
-      } else {
-        addIngRow({ parte: 'GERAL' });
-      }
-
-      const pList = document.getElementById('cadPassosList');
-      pList.innerHTML = '';
-      if (rec && rec.passos && rec.passos.length) {
-        rec.passos.forEach(p => addPassoRow(p.instrucao, p.parte, p.timerMin || ''));
-      } else {
-        addPassoRow('', 'GERAL', '');
-      }
-
-      alternarModoEtapas();
-      irPara('cadastro');
-    }
-
-    function alternarModoEtapas() {
-      const ativo = document.getElementById('cadMultiEtapas').checked;
-      document.querySelectorAll('.ing-row').forEach(row => {
-        row.classList.toggle('com-etapas', ativo);
-        const sel = row.querySelector('.ing-parte');
-        sel.classList.toggle('hidden', !ativo);
-        if (!ativo) sel.value = 'GERAL';
-      });
-      document.querySelectorAll('.passo-parte').forEach(sel => {
-        sel.classList.toggle('hidden', !ativo);
-        if (!ativo) sel.value = 'GERAL';
-      });
-    }
-
-    function addIngRow(ing) {
-      const ativo = document.getElementById('cadMultiEtapas').checked;
-      const row = document.createElement('div');
-      row.className = `ing-row ${ativo ? 'com-etapas' : ''}`;
-      const ptOpts = obterOpcoesEtapas(ing && ing.parte ? ing.parte : 'GERAL');
-      const unOpts = (parametros.unidades || []).map(u => `<option value="${u}" ${ing && ing.unidade === u ? 'selected' : ''}>${u}</option>`).join('');
-      const grOpts = (parametros.tipos || []).map(t => `<option value="${t}" ${ing && ing.grupo === t ? 'selected' : ''}>${t}</option>`).join('');
-      const qtdVal = (ing && ing.qtdBase !== '' && ing.qtdBase !== null && typeof ing.qtdBase !== 'undefined' && Number(ing.qtdBase) !== 0) ? ing.qtdBase : '';
-      row.innerHTML = `
-        <input type="text" class="ing-nome" list="catalogoDatalist" placeholder="Ingrediente" value="${ing && ing.nome ? ing.nome : ''}" onchange="autoPreencherIng(this)">
-        <input type="number" step="0.01" class="ing-qtd" placeholder="Qtd" value="${qtdVal}">
-        <select class="ing-un">${unOpts}</select>
-        <select class="ing-parte ${ativo ? '' : 'hidden'}">${ptOpts}</select>
-        <select class="ing-grupo">${grOpts}</select>
-        <button type="button" class="btn-danger" style="padding:8px 10px;" onclick="this.parentElement.remove()">×</button>
-      `;
-      document.getElementById('cadIngsList').appendChild(row);
-    }
-
-    function autoPreencherIng(input) {
-      const val = input.value.trim().toLowerCase();
-      const found = (catalogo || []).find(c => String(c.nome).toLowerCase() === val);
-      if (!found) return;
-      const row = input.closest('.ing-row');
-      if (found.unidade) row.querySelector('.ing-un').value = found.unidade;
-      if (found.grupo) row.querySelector('.ing-grupo').value = found.grupo;
-    }
-
-    let draggedPasso = null;
-
-    function ativarDragPasso(div) {
-      const handle = div.querySelector('.drag-handle');
-      const container = document.getElementById('cadPassosList');
-
-      div.addEventListener('dragstart', () => {
-        draggedPasso = div;
-        div.classList.add('dragging');
-      });
-      div.addEventListener('dragend', () => {
-        div.classList.remove('dragging');
-        draggedPasso = null;
-      });
-      div.addEventListener('dragover', e => {
-        e.preventDefault();
-        if (!draggedPasso || draggedPasso === div) return;
-        const rect = div.getBoundingClientRect();
-        const after = (e.clientY - rect.top) > rect.height / 2;
-        container.insertBefore(draggedPasso, after ? div.nextSibling : div);
-      });
-
-      handle.addEventListener('touchstart', () => {
-        draggedPasso = div;
-        div.classList.add('dragging');
-      }, { passive: true });
-      handle.addEventListener('touchmove', e => {
-        if (!draggedPasso) return;
-        e.preventDefault();
-        const touch = e.touches[0];
-        const target = document.elementFromPoint(touch.clientX, touch.clientY);
-        const alvoRow = target ? target.closest('.passo-row') : null;
-        if (alvoRow && alvoRow !== draggedPasso && alvoRow.parentElement === container) {
-          const rect = alvoRow.getBoundingClientRect();
-          const after = (touch.clientY - rect.top) > rect.height / 2;
-          container.insertBefore(draggedPasso, after ? alvoRow.nextSibling : alvoRow);
-        }
-      }, { passive: false });
-      handle.addEventListener('touchend', () => {
-        if (draggedPasso) draggedPasso.classList.remove('dragging');
-        draggedPasso = null;
-      });
-    }
-
-    function addPassoRow(txt, parte, timerMin) {
-      const ativo = document.getElementById('cadMultiEtapas').checked;
-      const ptOpts = obterOpcoesEtapas(parte || 'GERAL');
-      const div = document.createElement('div');
-      div.className = 'passo-row';
-      div.draggable = true;
-      div.innerHTML = `
-        <div class="passo-row-top">
-          <div class="drag-handle" title="Arraste para reordenar">⠿</div>
-          <select class="passo-parte ${ativo ? '' : 'hidden'}">${ptOpts}</select>
-          <input type="number" class="passo-timer-input" min="0" placeholder="⏱ min" value="${timerMin || ''}" title="Timer em minutos (opcional)">
-          <button type="button" class="btn-danger" style="margin-left:auto; padding:6px 10px;" onclick="this.closest('.passo-row').remove()">Remover</button>
-        </div>
-        <textarea class="passo-input" rows="2" placeholder="Ex: Esperar 15 minutos ou descreva a etapa...">${txt || ''}</textarea>
-      `;
-      ativarDragPasso(div);
-      document.getElementById('cadPassosList').appendChild(div);
-    }
-
-    function carregarFotoCrop(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          cropImg = img; cropOffsetX = 0; cropOffsetY = 0; fotoModificada = true;
-          document.getElementById('cropZoom').value = 1;
-          document.getElementById('cropWrapper').classList.remove('hidden');
-          desenharCrop();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function desenharCrop() {
-      if (!cropImg) return;
-      const canvas = document.getElementById('cropCanvas');
-      const ctx = canvas.getContext('2d');
-      const zoom = parseFloat(document.getElementById('cropZoom').value) || 1;
-      const scale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height) * zoom;
-      const dw = cropImg.width * scale;
-      const dh = cropImg.height * scale;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(cropImg, (canvas.width - dw) / 2 + cropOffsetX, (canvas.height - dh) / 2 + cropOffsetY, dw, dh);
-    }
-
-    const cv = document.getElementById('cropCanvas');
-    cv.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
-    window.addEventListener('pointermove', e => {
-      if (!isDragging || !cropImg) return;
-      cropOffsetX += (e.clientX - lastX) * 1.5;
-      cropOffsetY += (e.clientY - lastY) * 1.5;
-      lastX = e.clientX; lastY = e.clientY;
-      desenharCrop();
-    });
-    window.addEventListener('pointerup', () => { isDragging = false; });
-
-    async function enviarReceita(e) {
-      e.preventDefault();
-      const ativo = document.getElementById('cadMultiEtapas').checked;
-
-      const ingredientes = Array.from(document.querySelectorAll('.ing-row')).map(row => {
-        const un = row.querySelector('.ing-un').value;
-        const qtdRaw = row.querySelector('.ing-qtd').value.trim();
-        return {
-          nome: row.querySelector('.ing-nome').value.trim(),
-          qtdBase: (isUnidadeAGosto(un) || qtdRaw === '' || parseFloat(qtdRaw) === 0) ? '' : parseFloat(qtdRaw),
-          unidade: un,
-          parte: ativo ? row.querySelector('.ing-parte').value : 'GERAL',
-          grupo: row.querySelector('.ing-grupo').value
-        };
-      }).filter(i => i.nome !== '');
-
-      const passos = Array.from(document.querySelectorAll('.passo-row')).map(row => ({
-        parte: ativo ? row.querySelector('.passo-parte').value : 'GERAL',
-        timerMin: parseInt(row.querySelector('.passo-timer-input').value) || 0,
-        instrucao: row.querySelector('.passo-input').value.trim()
-      })).filter(p => p.instrucao !== '');
-
-      const payload = {
-        id: document.getElementById('cadId').value,
-        nome: document.getElementById('cadNome').value.trim(),
-        categoria: document.getElementById('cadCat').value,
-        tempo: document.getElementById('cadTempo').value.trim(),
-        rendimentoDesc: document.getElementById('cadRendDesc').value.trim(),
-        porcoesBase: parseInt(document.getElementById('cadPorcoes').value) || 1,
-        observacoes: document.getElementById('cadObs').value.trim(),
-        fotoUrlExistente: document.getElementById('cadFotoExistente').value,
-        fotoBase64: fotoModificada ? document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.82) : '',
-        ingredientes,
-        passos
-      };
-
-      showLoader(true, 'Salvando receita...');
-      try {
-        await apiPost('salvarOuAtualizarReceita', payload);
-        await carregarTudo();
-        irPara('home');
-      } catch (err) {
-        alert('Erro ao salvar: ' + err.message);
-        showLoader(false);
-      }
-    }
-
-    async function apagarReceitaAtual() {
-      if (!receitaAtual) return;
-      if (!confirm(`Apagar a receita "${receitaAtual.nome}"?`)) return;
-      showLoader(true, 'Apagando...');
-      try {
-        await apiPost('excluirReceita', { id: receitaAtual.id });
-        await carregarTudo();
-        irPara('home');
-      } catch (err) {
-        alert('Erro ao apagar: ' + err.message);
-        showLoader(false);
-      }
-    }
-
-    function abrirParametros() { renderParams(); irPara('parametros'); }
-    function renderParams() {
-      const renderList = (id, key) => {
-        document.getElementById(id).innerHTML = (parametros[key] || []).map((v, i) =>
-          `<span class="param-chip">${v} <button onclick="parametros['${key}'].splice(${i},1); renderParams();">×</button></span>`
-        ).join('');
-      };
-      renderList('pListCat', 'categorias');
-      renderList('pListEtapa', 'etapasPreparo');
-      renderList('pListTipo', 'tipos');
-      renderList('pListUn', 'unidades');
-    }
-    function addParam(key, inputId) {
-      let val = document.getElementById(inputId).value.trim();
-      if (!val) return;
-      if (key === 'etapasPreparo' || key === 'categorias' || key === 'tipos') {
-        val = val.toUpperCase();
-      }
-      if (!parametros[key]) parametros[key] = [];
-      if (!parametros[key].includes(val)) {
-        parametros[key].push(val);
-      }
-      document.getElementById(inputId).value = '';
-      renderParams();
-    }
-    async function salvarParams() {
-      showLoader(true, 'Salvando parâmetros...');
-      try {
-        await apiPost('salvarParametros', parametros);
-        renderChips();
-        irPara('home');
-      } catch (err) {
-        alert('Erro ao salvar parâmetros: ' + err.message);
-      } finally {
-        showLoader(false);
-      }
-    }
-
-    window.onload = carregarTudo;
-  </script>
+  }
+  if(!unidade&&qtd!=='')unidade='un';
+  if(/a gosto$/i.test(resto)){unidade='a gosto';resto=resto.replace(/\s*a gosto$/i,'').trim();qtd=''}
+  const nome=resto.replace(/^de\s+/i,'').trim();
+  if(!nome)return null;
+  const cap=nome.charAt(0).toUpperCase()+nome.slice(1);
+  const found=(catalogo||[]).find(c=>normalizarTexto(c.nome)===normalizarTexto(cap));
+  return{nome:found?found.nome:cap,qtdBase:qtd,unidade:unidade||(found?found.unidade:'g'),grupo:found?(found.grupo||found.classe||''):'',parte:'GERAL'};
+}
+function importarLinhas(){
+  const txt=document.getElementById('importTexto').value;
+  const linhas=txt.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  if(!linhas.length){toast('Cole as linhas dos ingredientes primeiro.');return}
+  const vazias=[...document.querySelectorAll('.ing-edit')].filter(r=>!r.querySelector('.ing-nome').value.trim());
+  let n=0;
+  linhas.forEach(l=>{const ing=parseLinhaIngrediente(l);if(ing){addIngRow(ing);n++}});
+  vazias.forEach(r=>r.remove());
+  document.getElementById('importTexto').value='';
+  alternarModoEtapas();salvarRascunho();
+  toast(`✓ ${n} ${n===1?'ingrediente importado':'ingredientes importados'} — confira e ajuste.`);
+}
+let draggedPasso=null;
+function ativarDragPasso(div){
+  const handle=div.querySelector('.drag-handle'),container=document.getElementById('cadPassosList');
+  div.addEventListener('dragstart',()=>{draggedPasso=div;div.classList.add('dragging')});
+  div.addEventListener('dragend',()=>{div.classList.remove('dragging');draggedPasso=null;salvarRascunho()});
+  div.addEventListener('dragover',e=>{e.preventDefault();if(!draggedPasso||draggedPasso===div)return;const rect=div.getBoundingClientRect();container.insertBefore(draggedPasso,(e.clientY-rect.top)>rect.height/2?div.nextSibling:div)});
+  handle.addEventListener('touchstart',()=>{draggedPasso=div;div.classList.add('dragging')},{passive:true});
+  handle.addEventListener('touchmove',e=>{
+    if(!draggedPasso)return;e.preventDefault();
+    const touch=e.touches[0],target=document.elementFromPoint(touch.clientX,touch.clientY);
+    const alvo=target?target.closest('.passo-edit'):null;
+    if(alvo&&alvo!==draggedPasso&&alvo.parentElement===container){const rect=alvo.getBoundingClientRect();container.insertBefore(draggedPasso,(touch.clientY-rect.top)>rect.height/2?alvo.nextSibling:alvo)}
+  },{passive:false});
+  handle.addEventListener('touchend',()=>{if(draggedPasso)draggedPasso.classList.remove('dragging');draggedPasso=null;salvarRascunho()});
+}
+function moverPasso(btn,dir){
+  const div=btn.closest('.passo-edit'),container=document.getElementById('cadPassosList');
+  if(dir<0&&div.previousElementSibling)container.insertBefore(div,div.previousElementSibling);
+  if(dir>0&&div.nextElementSibling)container.insertBefore(div.nextElementSibling,div);
+  salvarRascunho();
+}
+function addPassoRow(txt,parte,timerMin){
+  const ativo=document.getElementById('cadMultiEtapas').checked;
+  const div=document.createElement('div');div.className='passo-edit';div.draggable=true;
+  div.innerHTML=`
+    <div class="passo-edit-top">
+      <div class="drag-handle" title="Arraste para reordenar">⠿</div>
+      <select class="passo-parte ${ativo?'':'hidden'}">${obterOpcoesEtapas(parte||'GERAL')}</select>
+      <input type="number" class="passo-timer-input" min="0" placeholder="⏱ min" value="${esc(timerMin||'')}" style="width:86px;flex-shrink:0" title="Timer em minutos (opcional)">
+      <button type="button" class="btn-secondary" style="padding:7px 9px" onclick="moverPasso(this,-1)">↑</button>
+      <button type="button" class="btn-secondary" style="padding:7px 9px" onclick="moverPasso(this,1)">↓</button>
+      <button type="button" class="btn-danger" style="margin-left:auto" onclick="this.closest('.passo-edit').remove();salvarRascunho()">Remover</button>
+    </div>
+    <textarea class="passo-input" rows="2" placeholder="Ex: Esperar 15 minutos ou descreva a etapa…">${esc(txt||'')}</textarea>`;
+  ativarDragPasso(div);
+  document.getElementById('cadPassosList').appendChild(div);
+}
+function coletarCadastro(){
+  const ativo=document.getElementById('cadMultiEtapas').checked;
+  const ingredientes=[...document.querySelectorAll('.ing-edit')].map(row=>{
+    const un=row.querySelector('.ing-un').value,qtdRaw=row.querySelector('.ing-qtd').value.trim();
+    return{nome:row.querySelector('.ing-nome').value.trim(),
+      qtdBase:(isUnidadeAGosto(un)||qtdRaw===''||parseFloat(qtdRaw)===0)?'':parseFloat(qtdRaw),
+      unidade:un,parte:ativo?row.querySelector('.ing-parte').value:'GERAL',grupo:row.querySelector('.ing-grupo').value};
+  }).filter(i=>i.nome!=='');
+  const passos=[...document.querySelectorAll('.passo-edit')].map(row=>({
+    parte:ativo?row.querySelector('.passo-parte').value:'GERAL',
+    timerMin:parseInt(row.querySelector('.passo-timer-input').value)||0,
+    instrucao:row.querySelector('.passo-input').value.trim()
+  })).filter(p=>p.instrucao!=='');
+  return{id:document.getElementById('cadId').value,nome:document.getElementById('cadNome').value.trim(),
+    categoria:document.getElementById('cadCat').value,tempo:document.getElementById('cadTempo').value.trim(),
+    rendimentoDesc:document.getElementById('cadRendDesc').value.trim(),
+    porcoesBase:parseInt(document.getElementById('cadPorcoes').value)||1,
+    observacoes:document.getElementById('cadObs').value.trim(),multiEtapas:ativo,ingredientes,passos};
+}
+function salvarRascunho(){
+  if(document.getElementById('cadastroView').classList.contains('hidden'))return;
+  if(document.getElementById('cadId').value)return;
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(coletarCadastro()))}catch(e){}
+}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#cadForm'))salvarRascunho()});
+function carregarFotoCrop(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{const img=new Image();img.onload=()=>{cropImg=img;cropOffsetX=0;cropOffsetY=0;fotoModificada=true;document.getElementById('cropZoom').value=1;document.getElementById('cropWrapper').classList.remove('hidden');desenharCrop()};img.src=ev.target.result};
+  reader.readAsDataURL(file);
+}
+function desenharCrop(){
+  if(!cropImg)return;
+  const canvas=document.getElementById('cropCanvas'),ctx=canvas.getContext('2d');
+  const zoom=parseFloat(document.getElementById('cropZoom').value)||1;
+  const scale=Math.max(canvas.width/cropImg.width,canvas.height/cropImg.height)*zoom;
+  const dw=cropImg.width*scale,dh=cropImg.height*scale;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(cropImg,(canvas.width-dw)/2+cropOffsetX,(canvas.height-dh)/2+cropOffsetY,dw,dh);
+}
+async function enviarReceita(e){
+  e.preventDefault();
+  const dados=coletarCadastro();delete dados.multiEtapas;
+  const payload={...dados,fotoUrlExistente:document.getElementById('cadFotoExistente').value,
+    fotoBase64:fotoModificada?document.getElementById('cropCanvas').toDataURL('image/jpeg',0.82):''};
+  showLoader(true,'Salvando receita…');
+  try{
+    const res=await apiPost('salvarOuAtualizarReceita',payload);
+    if(res&&res.error)throw new Error(res.error);
+    localStorage.removeItem(DRAFT_KEY);
+    await carregarTudo(false);irPara('home');toast('✓ Receita salva.');
+  }catch(err){alert('Erro ao salvar: '+err.message)}
+  finally{showLoader(false)}
+}
+async function apagarReceitaAtual(){
+  if(!receitaAtual)return;
+  if(!confirm(`Apagar a receita "${receitaAtual.nome}"?`))return;
+  showLoader(true,'Apagando…');
+  try{
+    const res=await apiPost('excluirReceita',{id:receitaAtual.id});
+    if(res&&res.error)throw new Error(res.error);
+    receitaAtual=null;await carregarTudo(false);irPara('home');toast('Receita apagada.');
+  }catch(err){alert('Erro ao apagar: '+err.message)}
+  finally{showLoader(false)}
+}
+/* Preferências */
+function abrirPreferencias(){renderPreferencias();irPara('preferencias')}
+function renderPreferencias(){
+  const renderList=(id,key)=>{
+    document.getElementById(id).innerHTML=(parametros[key]||[]).map((v,i)=>
+      `<span class="param-chip">${esc(v)}<button data-key="${key}" data-idx="${i}" title="Remover">×</button></span>`).join('');
+    document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{parametros[b.dataset.key].splice(Number(b.dataset.idx),1);renderPreferencias()});
+  };
+  renderList('pListCat','categorias');renderList('pListEtapa','etapasPreparo');
+  renderList('pListTipo','tipos');renderList('pListUn','unidades');
+  document.getElementById('pNovoIngClasse').innerHTML=(parametros.tipos||[]).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  document.getElementById('pNovoIngUnidade').innerHTML=(parametros.unidades||[]).map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  renderCatalogo();
+}
+function renderCatalogo(){
+  const q=normalizarTexto(document.getElementById('pBuscaCatalogo').value||'');
+  document.getElementById('catalogoCount').innerText=`${catalogo.length} itens`;
+  const itens=catalogo.map((item,idx)=>({...item,_idx:idx})).filter(i=>!q||normalizarTexto(i.nome).includes(q));
+  document.getElementById('pListCatalogo').innerHTML=itens.length?itens.map(item=>`
+    <div class="catalogo-item"><span>${esc(item.nome)}<br><span class="meta">${esc(item.classe||item.grupo||'')} • ${esc(item.unidade||'')}</span></span>
+    <button data-idx="${item._idx}" title="Remover do catálogo">×</button></div>`).join('')
+    :'<p class="note">Nenhum ingrediente encontrado.</p>';
+  document.querySelectorAll('#pListCatalogo button').forEach(b=>b.onclick=()=>{catalogo.splice(Number(b.dataset.idx),1);renderCatalogo()});
+}
+function addParam(key,inputId,caixaAlta){
+  let val=document.getElementById(inputId).value.trim();if(!val)return;
+  if(caixaAlta)val=val.toUpperCase();
+  if(!parametros[key])parametros[key]=[];
+  if(!parametros[key].includes(val))parametros[key].push(val);
+  document.getElementById(inputId).value='';renderPreferencias();
+}
+function addCatalogo(){
+  const nome=document.getElementById('pNovoIngNome').value.trim();if(!nome)return;
+  const classe=document.getElementById('pNovoIngClasse').value||'SECOS';
+  const unidade=document.getElementById('pNovoIngUnidade').value||'g';
+  const idx=catalogo.findIndex(i=>String(i.nome).toLowerCase()===nome.toLowerCase());
+  if(idx>=0)catalogo[idx]={nome,classe,unidade};else catalogo.unshift({nome,classe,unidade});
+  document.getElementById('pNovoIngNome').value='';renderCatalogo();
+}
+async function salvarPreferencias(){
+  const btn=document.getElementById('btnSalvarPrefs');
+  btn.disabled=true;btn.innerText='Salvando…';
+  try{
+    const payload={categorias:parametros.categorias,tipos:parametros.tipos,unidades:parametros.unidades,
+      etapasPreparo:parametros.etapasPreparo,catalogoIngredientes:catalogo,catalogo:catalogo};
+    const res=await apiPost('salvarParametros',payload);
+    if(res&&res.error)throw new Error(res.error);
+    renderVitrine();toast('✓ Preferências salvas.');irPara('home');
+  }catch(err){alert('Erro ao salvar preferências: '+err.message)}
+  finally{btn.disabled=false;btn.innerText='Salvar Preferências'}
+}
+/* Crop drag */
+const cv=document.getElementById('cropCanvas');
+cv.addEventListener('pointerdown',e=>{isDragging=true;lastX=e.clientX;lastY=e.clientY});
+window.addEventListener('pointermove',e=>{
+  if(!isDragging||!cropImg)return;
+  cropOffsetX+=(e.clientX-lastX)*1.5;cropOffsetY+=(e.clientY-lastY)*1.5;
+  lastX=e.clientX;lastY=e.clientY;desenharCrop();
+});
+window.addEventListener('pointerup',()=>{isDragging=false});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+window.onload=()=>{document.body.classList.add('com-barra');aplicarWakeLock();carregarTudo()};
+</script>
 </body>
 </html>
