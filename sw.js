@@ -1,7 +1,7 @@
 // Caderno de Família — service worker
 // Cache do app shell para abrir rápido e funcionar offline na cozinha.
 // Os dados das receitas ficam em cache local (localStorage) no próprio app.
-const CACHE = 'caderno-familia-v4';
+const CACHE = 'caderno-familia-v5';
 const SHELL = [
   './',
   './index.html',
